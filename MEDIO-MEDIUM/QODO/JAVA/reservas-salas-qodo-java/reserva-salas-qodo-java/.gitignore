@@ -1,0 +1,72 @@
+# Java & Maven
+/target/
+# Keep the maven wrapper jar
+!.mvn/wrapper/maven-wrapper.jar
+/mvnw.cmd
+/mvnw
+
+# Compiled class files
+*.class
+*.jar
+*.war
+*.ear
+
+# Logs
+*.log
+hs_err_pid*
+nohup.out
+
+# IDEs and editors
+/.idea/
+*.iml
+*.ipr
+*.iws
+/.vscode/
+.classpath
+.project
+.settings/
+
+# Build and dependency directories
+/build/
+/dist/
+.gradle/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# Environment / secrets
+.env
+.env.*
+secrets.properties
+*.keystore
+*.jks
+
+# Coverage / reports
+coverage/
+jacoco.exec
+
+# Test / generated
+/generated-
+/generated/
+
+# Spring Boot (optional local overrides)
+# Ignore local dev overrides if you use them. Uncomment if needed.
+# src/main/resources/application-local.properties
+# src/main/resources/application-dev.properties
+
+# Misc
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Ignore IDE run/debug folders
+/out/
+
+# Keep this file tracked
+# End of .gitignore

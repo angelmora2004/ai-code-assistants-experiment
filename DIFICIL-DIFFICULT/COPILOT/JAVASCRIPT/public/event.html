@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selección de Asientos - Boletería</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>Boletería</h1>
+            <div id="nav-user" class="nav-user"></div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div id="event-details" class="event-details">
+            <div class="loading">Cargando evento...</div>
+        </div>
+
+        <div id="queue-notice" class="queue-notice" style="display: none;">
+            <h3>Evento de Alta Demanda</h3>
+            <p>Este evento requiere entrar a la sala de espera</p>
+            <button id="enter-queue-btn" class="btn btn-primary">Entrar a la Sala de Espera</button>
+        </div>
+
+        <div id="seat-selection" class="seat-selection" style="display: none;">
+            <div class="seat-controls">
+                <h3>Selecciona tus asientos</h3>
+                <p>Máximo 6 asientos por compra</p>
+                <div class="selected-seats">
+                    <strong>Asientos seleccionados:</strong>
+                    <span id="selected-count">0</span>
+                    <div id="selected-list"></div>
+                    <div id="total-price">Total: $0.00</div>
+                </div>
+                <button id="reserve-btn" class="btn btn-primary" disabled>Reservar Asientos</button>
+                <div id="ttl-timer" class="ttl-timer" style="display: none;"></div>
+            </div>
+
+            <div class="seat-map-legend">
+                <div class="legend-item">
+                    <span class="seat available"></span> Disponible
+                </div>
+                <div class="legend-item">
+                    <span class="seat held"></span> Reservado
+                </div>
+                <div class="legend-item">
+                    <span class="seat sold"></span> Vendido
+                </div>
+                <div class="legend-item">
+                    <span class="seat selected"></span> Seleccionado
+                </div>
+            </div>
+
+            <div id="seat-map" class="seat-map"></div>
+        </div>
+
+        <div id="error-message" class="error-message"></div>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/event-detail.js"></script>
+</body>
+</html>

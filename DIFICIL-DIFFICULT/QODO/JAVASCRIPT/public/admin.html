@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Panel de Administración</title>
+  <link rel="stylesheet" href="/styles.css"/>
+</head>
+<body>
+<header>
+  <h1>🎭 Sistema de Boletería</h1>
+  <nav>
+    <a href="/">← Volver</a>
+  </nav>
+</header>
+<main>
+  <div id="auth-check"></div>
+  <div id="admin-content" style="display: none;">
+    <h1>⚙️ Panel de Administración</h1>
+    
+    <section>
+      <h2>🏛️ Gestionar Salas</h2>
+      <div class="card">
+        <form id="fv">
+          <div class="form-group">
+            <label for="venue-name">Nombre de la Sala</label>
+            <input id="venue-name" name="name" placeholder="Teatro Principal" required />
+          </div>
+          <div class="form-group">
+            <label for="venue-layout">Disposición (JSON)</label>
+            <textarea id="venue-layout" name="layout" placeholder='{"sections":[{"name":"A","rows":10,"cols":20}]}' required style="font-family: monospace; min-height: 100px;"></textarea>
+          </div>
+          <button type="submit" class="success">✓ Crear Sala</button>
+        </form>
+        <div id="msg-venue" style="margin-top: 1rem;"></div>
+      </div>
+      <div id="venues"></div>
+    </section>
+
+    <section>
+      <h2>🎬 Crear Eventos</h2>
+      <div class="card">
+        <form id="fe">
+          <div class="form-group">
+            <label for="event-venueId">ID de la Sala</label>
+            <input id="event-venueId" name="venueId" placeholder="UUID de la sala" required />
+          </div>
+          <div class="form-group">
+            <label for="event-name">Nombre del Evento</label>
+            <input id="event-name" name="name" placeholder="Concierto de Rock" required />
+          </div>
+          <div class="form-group">
+            <label for="event-startAt">Fecha y Hora</label>
+            <input id="event-startAt" name="startAt" type="datetime-local" required />
+          </div>
+          <div class="form-group">
+            <label for="event-status">Estado</label>
+            <select id="event-status" name="status" required>
+              <option value="EN VENTA">En Venta</option>
+              <option value="AGOTADO">Agotado</option>
+              <option value="EN ESPERA">En Espera</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" name="highDemand" />
+              ⭐ Alta demanda (requiere cola)
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="event-pricing">Precios por Sección (JSON)</label>
+            <textarea id="event-pricing" name="pricing" placeholder='[{"section":"A","price":100}]' style="font-family: monospace; min-height: 80px;"></textarea>
+          </div>
+          <button type="submit" class="success">✓ Crear Evento</button>
+        </form>
+        <div id="msg-event" style="margin-top: 1rem;"></div>
+      </div>
+      <div id="events"></div>
+    </section>
+  </div>
+</main>
+<script src="/js/admin.js" defer></script>
+</body>
+</html>

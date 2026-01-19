@@ -1,0 +1,63 @@
+# Node modules
+node_modules/
+
+# Environment files
+.env
+.env.*
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime files
+pids/
+*.pid
+*.seed
+
+# Build output
+dist/
+build/
+.tmp/
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Debug
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Editors
+*.swp
+*~
+
+# Test artifacts
+coverage/
+
+# Misc
+*.tgz
+
+# Frontend cache / node_modules in frontend if present
+/frontend/node_modules/
+
+# Backend specific
+/backend/node_modules/
+/backend/.env
+
+# Ignore Jest cache
+jest-cache/
+
+# Ignore lockfiles if you prefer (uncomment to ignore)
+# package-lock.json
+# yarn.lock

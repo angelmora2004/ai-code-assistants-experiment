@@ -1,0 +1,31 @@
+{
+  "name": "ticketing-sse-queue-qodo-js",
+  "version": "1.0.0",
+  "description": "Boletería con selección de asientos, sala de espera y reservas con TTL (Node.js + PostgreSQL + Vanilla Frontend)",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node scripts/run-migrations.js",
+    "seed": "node scripts/run-seed.js",
+    "setup": "npm run migrate && npm run create-test-users",
+    "create-test-users": "node scripts/create-test-users.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "pg": "^8.12.0",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}

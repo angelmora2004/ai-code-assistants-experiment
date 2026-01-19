@@ -1,0 +1,23 @@
+{
+  "name": "student-grades-app",
+  "version": "1.0.0",
+  "description": "Web app to manage students and their grades with Node.js, Express, PostgreSQL and a vanilla JS frontend",
+  "main": "server/index.js",
+  "scripts": {
+    "dev": "node server/index.js",
+    "init:db": "node server/scripts/init_db.js",
+    "test": "jest --runInBand",
+    "test:watch": "jest --watch",
+    "coverage": "jest --coverage"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}

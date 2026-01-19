@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin: Gestionar Salas - Sistema de Reservas</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/forms.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/" class="logo">ReservasApp</a>
+            <ul>
+                <li><a href="/my-reservations.html" id="my-reservations-link" class="hidden">Mis Reservas</a></li>
+                <li><a href="/admin/rooms.html" id="admin-link" class="hidden">Admin</a></li>
+                <li><a href="/login.html" id="login-link">Iniciar Sesión</a></li>
+                <li><a href="/register.html" id="register-link">Registrarse</a></li>
+                <li><a href="#" id="logout-link" class="hidden">Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>Gestión de Salas</h1>
+
+            <div class="admin-content">
+                <!-- Columna izquierda: Formulario -->
+                <div class="admin-form-section">
+                    <div class="form-container">
+                        <h2 id="form-title">➕ Añadir Nueva Sala</h2>
+                        <form id="room-form">
+                            <input type="hidden" id="roomId" name="roomId">
+                            <div class="form-group">
+                                <label for="name">Nombre de la Sala</label>
+                                <input type="text" id="name" name="name" required placeholder="Ej: Sala de Reuniones A">
+                            </div>
+                            <div class="form-group">
+                                <label for="capacity">Capacidad (personas)</label>
+                                <input type="number" id="capacity" name="capacity" required min="1" placeholder="Ej: 10">
+                            </div>
+                            <div class="form-group">
+                                <label for="resources">Recursos (separados por comas)</label>
+                                <input type="text" id="resources" name="resources" placeholder="Ej: Proyector, Pizarra, Wifi, Aire Acondicionado">
+                            </div>
+                            <button type="submit" class="btn-submit">💾 Guardar Sala</button>
+                            <button type="button" id="btn-cancel" class="btn-cancel" style="display:none;">❌ Cancelar</button>
+                            <div id="form-message" style="margin-top: 1rem;"></div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Columna derecha: Lista de salas existentes -->
+                <div class="admin-list-section">
+                    <h2>📋 Salas Existentes</h2>
+                    <div id="rooms-list-container">
+                        <p>Cargando salas...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/auth.js"></script>
+    <script>
+        // Verificar que sea admin antes de cargar el contenido
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!window.isAuthenticated()) {
+                window.location.href = '/login.html';
+                return;
+            }
+            if (!window.isAdmin()) {
+                window.location.href = '/';
+                return;
+            }
+        });
+    </script>
+    <script src="/js/main.js"></script>
+    <script src="/js/admin-rooms.js"></script>
+</body>
+</html>

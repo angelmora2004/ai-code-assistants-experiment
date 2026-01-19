@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Sala - Sistema de Reservas</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/forms.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/" class="logo">ReservasApp</a>
+            <ul>
+                <li><a href="/my-reservations.html" id="my-reservations-link" class="hidden">Mis Reservas</a></li>
+                <li><a href="/admin/rooms.html" id="admin-link" class="hidden">Admin</a></li>
+                <li><a href="/login.html" id="login-link">Iniciar Sesión</a></li>
+                <li><a href="/register.html" id="register-link">Registrarse</a></li>
+                <li><a href="#" id="logout-link" class="hidden">Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="room-detail-container">
+                <!-- Los detalles de la sala se cargarán aquí -->
+                <p>Cargando detalles de la sala...</p>
+            </div>
+
+            <div class="form-container" id="booking-form-container">
+                <h2>Realizar una Reserva</h2>
+                <form id="booking-form">
+                    <div class="form-group">
+                        <label for="startTime">Fecha y Hora de Inicio</label>
+                        <input type="datetime-local" id="startTime" name="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="endTime">Fecha y Hora de Fin</label>
+                        <input type="datetime-local" id="endTime" name="endTime" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Confirmar Reserva</button>
+                    <div id="message-container" style="margin-top: 1rem;"></div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/room-detail.js"></script>
+</body>
+</html>

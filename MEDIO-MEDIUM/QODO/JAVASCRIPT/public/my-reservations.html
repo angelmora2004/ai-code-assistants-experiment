@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mis reservas</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+  <nav class="topbar">
+    <a href="/">Inicio</a>
+    <a href="/rooms">Salas</a>
+    <button id="logout-btn" class="btn">Cerrar sesión</button>
+  </nav>
+  <main>
+    <h1>Mis reservas</h1>
+    <div id="list"></div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script>
+    async function load() {
+      const data = await api.myReservations();
+      const list = document.getElementById('list');
+      list.innerHTML='';
+      data.items.forEach(r => {
+        const d = document.createElement('div');
+        d.className='card';
+        const startTime = new Date(r.start).toLocaleString('es-ES');
+        const endTime = new Date(r.end).toLocaleString('es-ES');
+        const statusText = r.status === 'CONFIRMED' ? 'Confirmada' : r.status === 'PENDING' ? 'Pendiente' : 'Cancelada';
+        d.innerHTML = `<strong>Sala ${r.roomId}</strong><br/>${startTime} - ${endTime}<br/><strong>Estado:</strong> ${statusText} <button class="btn danger" data-id="${r.id}">Cancelar</button>`;
+        list.appendChild(d);
+      });
+      list.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
+        try {
+          await api.cancelReservation(b.getAttribute('data-id'));
+          load();
+        } catch (e) { alert(e.message); }
+      }));
+    }
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      await api.logout();
+      location.href = '/login';
+    });
+    load();
+  </script>
+</body>
+</html>

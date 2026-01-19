@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Sistema de Reservas</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+  <nav class="topbar">
+    <a href="/">Inicio</a>
+    <a href="/rooms">Salas</a>
+    <a href="/my-reservations">Mis reservas</a>
+    <a href="/admin/rooms">Admin salas</a>
+    <span id="user-info"></span>
+    <button id="logout-btn" style="display:none;" class="btn">Cerrar sesión</button>
+  </nav>
+  <main>
+    <section>
+      <h1>Sistema de reservas de salas y recursos</h1>
+      <p>
+        <a class="btn" href="/register">Registrarse</a>
+        <a class="btn" href="/login">Iniciar sesión</a>
+      </p>
+    </section>
+  </main>
+  <script src="/js/api.js"></script>
+  <script>
+    (async () => {
+      const el = document.getElementById('user-info');
+      const logoutBtn = document.getElementById('logout-btn');
+      try {
+        const me = await api.me();
+        if (me && me.user) {
+          el.textContent = `${me.user.name} (${me.user.role})`;
+          logoutBtn.style.display = 'inline-block';
+          logoutBtn.addEventListener('click', async () => {
+            await api.logout();
+            location.reload();
+          });
+        } else {
+          el.textContent = 'No autenticado';
+        }
+      } catch (e) {
+        el.textContent = 'No autenticado';
+      }
+    })();
+  </script>
+</body>
+</html>

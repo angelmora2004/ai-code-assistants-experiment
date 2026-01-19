@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administración de Salas</title>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+<header>
+  <h1>🏢 Sistema de Reservas de Salas</h1>
+  <nav>
+    <a href="/static/index.html">Inicio</a>
+    <a href="/static/rooms.html">Salas Disponibles</a>
+    <a href="/static/my-reservations.html">Mis Reservas</a>
+    <a href="/static/admin-rooms.html">Administración</a>
+    <a href="/static/login.html">Login</a>
+    <a href="/static/register.html">Registro</a>
+  </nav>
+</header>
+
+<main class="container">
+  <h2 style="color: #667eea; margin-bottom: 30px;">⚙️ Administración de Salas</h2>
+  
+  <div id="error" class="error" style="display: none;"></div>
+  <div id="success" class="success-message" style="display: none;"></div>
+  
+  <div class="form">
+    <h3>Crear Nueva Sala</h3>
+    <form id="form">
+      <div class="form-row">
+        <input type="text" id="name" placeholder="Nombre de la sala" required />
+        <input type="number" id="capacity" placeholder="Capacidad" min="1" required />
+      </div>
+      <input type="text" id="resources" placeholder="Recursos separados por coma (ej: proyector, pizarra, aire acondicionado)" />
+      <button type="submit" style="width: 100%;">➕ Crear Sala</button>
+    </form>
+  </div>
+  
+  <h3 style="color: #667eea; margin-top: 40px; margin-bottom: 20px;">Listado de Salas</h3>
+  
+  <div id="loading" class="loading" style="display:none;">
+    <div class="spinner"></div>
+    <p>Cargando salas...</p>
+  </div>
+  
+  <div id="list" class="grid"></div>
+  
+  <div id="empty" style="display:none; text-align: center; padding: 40px; background: white; border-radius: 8px;">
+    <p style="font-size: 18px; color: #999;">No hay salas creadas aún</p>
+  </div>
+</main>
+
+<footer>
+  <p>&copy; 2026 Sistema de Reservas de Salas. Todos los derechos reservados.</p>
+</footer>
+
+<script>
+  const token = localStorage.getItem('token');
+  const listDiv = document.getElementById('list');
+  const errorDiv = document.getElementById('error');
+  const successDiv = document.getElementById('success');
+  const loadingDiv = document.getElementById('loading');
+  const emptyDiv = document.getElementById('empty');
+  
+  function parseJwt(token) {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map((c) => {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(jsonPayload);
+    } catch (err) {
+      return null;
+    }
+  }
+  
+  function checkAuth() {
+    if (!token) {
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = '❌ Necesitas iniciar sesión para acceder a administración';
+      return false;
+    }
+    
+    const decoded = parseJwt(token);
+    if (!decoded || decoded.role !== 'ADMIN') {
+      document.body.innerHTML = `
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);">
+          <div style="text-align: center; color: white;">
+            <h1>❌ Acceso Denegado</h1>
+            <p>Solo administradores pueden acceder a esta sección</p>
+            <a href="/static/index.html" style="color: #00d4ff; text-decoration: none; font-weight: bold;">← Volver al inicio</a>
+          </div>
+        </div>
+      `;
+      return false;
+    }
+    return true;
+  }
+
+  async function load() {
+    if (!checkAuth()) return;
+    
+    loadingDiv.style.display = 'block';
+    listDiv.innerHTML = '';
+    emptyDiv.style.display = 'none';
+    errorDiv.style.display = 'none';
+    
+    try {
+      const res = await fetch('/rooms');
+      if (!res.ok) throw new Error('Error al cargar salas');
+      
+      const data = await res.json();
+      loadingDiv.style.display = 'none';
+      
+      if (!data.content || data.content.length === 0) {
+        emptyDiv.style.display = 'block';
+        return;
+      }
+      
+      const html = data.content.map(r => {
+        const resources = r.resources && r.resources.length > 0
+          ? r.resources.map(res => `<span class="badge">${res}</span>`).join('')
+          : '<span style="color: #999;">Sin recursos</span>';
+        
+        return `
+          <div class="card">
+            <h3 style="margin-top: 0;">${r.name}</h3>
+            <div style="margin-bottom: 15px;">
+              <p style="margin: 5px 0;"><strong>👥 Capacidad:</strong> ${r.capacity} personas</p>
+              <p style="margin: 5px 0;"><strong>📦 Recursos:</strong></p>
+              <div style="margin-top: 8px;">${resources}</div>
+            </div>
+            <button class="danger delete-btn" data-id="${r.id}" style="width: 100%;">🗑️ Eliminar Sala</button>
+          </div>
+        `;
+      }).join('');
+      
+      listDiv.innerHTML = html;
+      
+      listDiv.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('¿Estás seguro de que deseas eliminar esta sala? Esta acción no se puede deshacer.')) return;
+          
+          try {
+            const res = await fetch('/rooms/' + btn.dataset.id, {
+              method: 'DELETE',
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+            
+            if (res.status === 204) {
+              successDiv.style.display = 'block';
+              successDiv.textContent = '✓ Sala eliminada exitosamente';
+              setTimeout(() => load(), 1000);
+            } else {
+              const data = await res.json();
+              throw new Error(data.message || 'Error al eliminar');
+            }
+          } catch (err) {
+            errorDiv.style.display = 'block';
+            errorDiv.textContent = '❌ ' + err.message;
+          }
+        });
+      });
+    } catch (err) {
+      loadingDiv.style.display = 'none';
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = '❌ ' + err.message;
+    }
+  }
+
+  document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    if (!checkAuth()) return;
+    
+    errorDiv.style.display = 'none';
+    successDiv.style.display = 'none';
+    
+    const name = document.getElementById('name').value.trim();
+    const capacity = Number(document.getElementById('capacity').value);
+    const resourcesStr = document.getElementById('resources').value.trim();
+    const resources = resourcesStr
+      ? resourcesStr.split(',').map(s => s.trim()).filter(s => s.length > 0)
+      : [];
+    
+    if (!name || capacity < 1) {
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = '❌ Nombre y capacidad son requeridos';
+      return;
+    }
+    
+    try {
+      const res = await fetch('/rooms', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ name, capacity, resources })
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        throw new Error(data.message || 'Error al crear sala');
+      }
+      
+      successDiv.style.display = 'block';
+      successDiv.textContent = '✓ Sala creada exitosamente';
+      document.getElementById('form').reset();
+      setTimeout(() => load(), 1000);
+    } catch (err) {
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = '❌ ' + err.message;
+    }
+  });
+
+  load();
+</script>
+</body>
+</html>

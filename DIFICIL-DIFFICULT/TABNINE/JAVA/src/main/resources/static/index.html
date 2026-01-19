@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boletería de Eventos</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .auth-buttons button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        
+        .btn-logout {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .btn-logout:hover {
+            background: #ee5a52;
+        }
+        
+        .btn-admin {
+            background: #51cf66;
+            color: white;
+        }
+        
+        .btn-admin:hover {
+            background: #40c057;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+        }
+        
+        .user-info span {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Próximos Eventos</h1>
+        <div id="auth-section" class="auth-buttons">
+            <a href="/auth.html" style="text-decoration: none;">
+                <button style="background: #667eea; color: white; padding: 8px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                    Iniciar Sesión
+                </button>
+            </a>
+        </div>
+        <div id="user-section" class="user-info" style="display: none;">
+            <span>Bienvenido, <strong id="user-name"></strong></span>
+            <button class="btn-admin" id="admin-btn" style="display: none;">Panel Admin</button>
+            <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </header>
+    <main>
+        <div id="events-container" class="events-grid">
+            <!-- Los eventos se cargarán aquí dinámicamente -->
+        </div>
+    </main>
+    <script src="/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            
+            if (token && user) {
+                document.getElementById('auth-section').style.display = 'none';
+                document.getElementById('user-section').style.display = 'flex';
+                document.getElementById('user-name').textContent = user.name;
+                
+                if (user.role === 'ADMIN') {
+                    document.getElementById('admin-btn').style.display = 'block';
+                    document.getElementById('admin-btn').onclick = () => window.location.href = '/admin.html';
+                }
+            }
+        });
+        
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/auth.html';
+        }
+    </script>
+</body>
+</html>

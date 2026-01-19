@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Reservas - Sistema de Reservas</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/" class="logo">ReservasApp</a>
+            <ul>
+                <li><a href="/my-reservations.html" id="my-reservations-link" class="hidden">Mis Reservas</a></li>
+                <li><a href="/admin/rooms.html" id="admin-link" class="hidden">Admin</a></li>
+                <li><a href="/login.html" id="login-link">Iniciar Sesión</a></li>
+                <li><a href="/register.html" id="register-link">Registrarse</a></li>
+                <li><a href="#" id="logout-link" class="hidden">Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>Mis Reservas</h1>
+            <div id="reservations-list">
+                <!-- Las reservas del usuario se cargarán aquí -->
+                <p>Cargando mis reservas...</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/auth.js"></script>
+    <script>
+        // Verificar autenticación antes de cargar el contenido
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!window.isAuthenticated()) {
+                window.location.href = '/login.html';
+            }
+        });
+    </script>
+    <script src="/js/main.js"></script>
+    <script src="/js/reservations.js"></script>
+</body>
+</html>

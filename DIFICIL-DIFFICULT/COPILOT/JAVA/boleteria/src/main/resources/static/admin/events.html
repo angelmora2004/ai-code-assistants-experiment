@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Eventos - Admin</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo">🎫 Boletería Admin</a>
+            <ul class="nav-links">
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/events.html">Eventos</a></li>
+                <li><a href="/admin/venues.html">Venues</a></li>
+                <li><a href="/admin/events.html" style="font-weight: bold;">Eventos Admin</a></li>
+                <li><a href="#" id="logoutLink">Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="page-header">
+            <div class="card" style="text-align: center; margin: 2rem 0;">
+                <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #333;">
+                    Gestión de Eventos
+                </h1>
+                <p style="color: #666; font-size: 1.1rem;">
+                    Crea y administra eventos
+                </p>
+            </div>
+        </section>
+
+        <section class="actions">
+            <div class="card" style="margin-bottom: 2rem;">
+                <button class="btn btn-primary" onclick="showCreateEventForm()">
+                    ➕ Crear Nuevo Evento
+                </button>
+            </div>
+        </section>
+
+        <!-- Create/Edit Event Form -->
+        <section id="eventFormSection" style="display: none;">
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <h2 id="formTitle">Crear Evento</h2>
+                </div>
+                <form id="eventForm">
+                    <div class="form-group">
+                        <label for="eventName">Nombre del Evento *</label>
+                        <input type="text" id="eventName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventDescription">Descripción</label>
+                        <textarea id="eventDescription" rows="4"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventVenue">Venue *</label>
+                        <select id="eventVenue" required>
+                            <option value="">Seleccionar venue...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventStart">Fecha y Hora de Inicio *</label>
+                        <input type="datetime-local" id="eventStart" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventEnd">Fecha y Hora de Fin</label>
+                        <input type="datetime-local" id="eventEnd">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="eventHighDemand">
+                            Alta Demanda (requiere cola de espera)
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <h3>Precios por Sección</h3>
+                        <div id="pricingSections"></div>
+                    </div>
+
+                    <div class="form-group" style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-primary">Guardar Evento</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideEventForm()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Events List -->
+        <section id="eventsLoading">
+            <div class="card" style="text-align: center; padding: 3rem;">
+                <div class="loading" style="width: 40px; height: 40px; margin: 0 auto 1rem;"></div>
+                <p>Cargando eventos...</p>
+            </div>
+        </section>
+
+        <section id="eventsList" style="display: none;">
+            <div class="event-grid" id="eventsGrid"></div>
+        </section>
+
+        <section id="noEvents" style="display: none;">
+            <div class="card" style="text-align: center; padding: 3rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🎭</div>
+                <h2 style="color: #666; margin-bottom: 1rem;">No hay eventos registrados</h2>
+                <p style="color: #999;">
+                    Crea tu primer evento para comenzar.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/main.js"></script>
+    <script>
+        let currentEventId = null;
+        let allVenues = [];
+
+        // Check admin auth
+        if (!AppState.token) {
+            window.location.href = '/login.html';
+        }
+
+        API.request('/auth/me').then(user => {
+            if (user.role !== 'ADMIN') {
+                Utils.showAlert('Acceso denegado. Solo administradores.', 'error');
+                setTimeout(() => window.location.href = '/', 2000);
+            }
+        }).catch(() => {
+            window.location.href = '/login.html';
+        });
+
+        async function loadVenues() {
+            try {
+                allVenues = await API.request('/admin/api/venues');
+                
+                const venueSelect = document.getElementById('eventVenue');
+                venueSelect.innerHTML = '<option value="">Seleccionar venue...</option>';
+                
+                allVenues.forEach(venue => {
+                    const option = document.createElement('option');
+                    option.value = venue.id;
+                    option.textContent = venue.name;
+                    venueSelect.appendChild(option);
+                });
+            } catch (error) {
+                Utils.showAlert('Error al cargar venues: ' + error.message, 'error');
+            }
+        }
+
+        async function loadEvents() {
+            try {
+                document.getElementById('eventsLoading').style.display = 'block';
+                document.getElementById('eventsList').style.display = 'none';
+                
+                const events = await API.request('/admin/api/events');
+                
+                document.getElementById('eventsLoading').style.display = 'none';
+                
+                if (events.length === 0) {
+                    document.getElementById('noEvents').style.display = 'block';
+                } else {
+                    displayEvents(events);
+                }
+            } catch (error) {
+                document.getElementById('eventsLoading').style.display = 'none';
+                Utils.showAlert('Error al cargar eventos: ' + error.message, 'error');
+            }
+        }
+
+        function displayEvents(events) {
+            const grid = document.getElementById('eventsGrid');
+            grid.innerHTML = '';
+
+            events.forEach(event => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                const eventDate = new Date(event.startAt);
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3 class="card-title">${event.name}</h3>
+                    </div>
+                    <div style="color: #666; margin-bottom: 1rem;">
+                        <p><strong>📍 Venue:</strong> ${event.venue?.name || 'No especificado'}</p>
+                        <p><strong>📅 Fecha:</strong> ${Utils.formatDateTime(event.startAt)}</p>
+                        <p><strong>🎫 Estado:</strong> ${getStatusBadge(event.status)}</p>
+                        <p><strong>👥 Disponibles:</strong> ${event.availableSeats}/${event.totalSeats}</p>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-secondary" onclick="editEvent(${event.id})">Editar</button>
+                        <button class="btn" style="background: #ff4757; color: white;" onclick="deleteEvent(${event.id}, '${event.name}')">Eliminar</button>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+
+            document.getElementById('eventsList').style.display = 'block';
+            document.getElementById('noEvents').style.display = 'none';
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'EN_VENTA': '<span style="background: #2ed573; color: white; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem;">EN VENTA</span>',
+                'AGOTADO': '<span style="background: #ff4757; color: white; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem;">AGOTADO</span>',
+                'CANCELADO': '<span style="background: #666; color: white; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem;">CANCELADO</span>'
+            };
+            return badges[status] || status;
+        }
+
+        async function showCreateEventForm() {
+            await loadVenues();
+            currentEventId = null;
+            document.getElementById('formTitle').textContent = 'Crear Nuevo Evento';
+            document.getElementById('eventForm').reset();
+            document.getElementById('pricingSections').innerHTML = '';
+            document.getElementById('eventFormSection').style.display = 'block';
+            window.scrollTo({ top: document.getElementById('eventFormSection').offsetTop - 100, behavior: 'smooth' });
+        }
+
+        function hideEventForm() {
+            document.getElementById('eventFormSection').style.display = 'none';
+            document.getElementById('eventForm').reset();
+            currentEventId = null;
+        }
+
+        document.getElementById('eventVenue').addEventListener('change', function() {
+            const venueId = this.value;
+            if (venueId) {
+                loadVenueSections(venueId);
+            } else {
+                document.getElementById('pricingSections').innerHTML = '';
+            }
+        });
+
+        async function loadVenueSections(venueId) {
+            try {
+                const seats = await API.request(`/admin/api/venues/${venueId}/seats`);
+                const sections = [...new Set(seats.map(seat => seat.section))];
+                
+                const pricingDiv = document.getElementById('pricingSections');
+                pricingDiv.innerHTML = '';
+                
+                sections.forEach(section => {
+                    const sectionDiv = document.createElement('div');
+                    sectionDiv.style.marginBottom = '1rem';
+                    sectionDiv.innerHTML = `
+                        <label for="price_${section}">Sección ${section}</label>
+                        <input type="number" id="price_${section}" step="0.01" min="0" placeholder="Precio USD" style="width: 100%;">
+                    `;
+                    pricingDiv.appendChild(sectionDiv);
+                });
+            } catch (error) {
+                console.error('Error loading venue sections:', error);
+            }
+        }
+
+        async function editEvent(eventId) {
+            // TODO: Implement edit functionality
+            Utils.showAlert('Función de edición en desarrollo', 'info');
+        }
+
+        async function deleteEvent(eventId, eventName) {
+            if (!confirm(`¿Estás seguro de eliminar el evento "${eventName}"?`)) {
+                return;
+            }
+
+            try {
+                await API.request(`/admin/api/events/${eventId}`, { method: 'DELETE' });
+                Utils.showAlert('Evento eliminado exitosamente', 'success');
+                loadEvents();
+            } catch (error) {
+                Utils.showAlert('Error al eliminar evento: ' + error.message, 'error');
+            }
+        }
+
+        document.getElementById('eventForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const venueId = document.getElementById('eventVenue').value;
+            const startAt = document.getElementById('eventStart').value;
+            const endAt = document.getElementById('eventEnd').value;
+
+            const eventData = {
+                name: document.getElementById('eventName').value.trim(),
+                description: document.getElementById('eventDescription').value.trim(),
+                venueId: parseInt(venueId),
+                startAt: new Date(startAt).toISOString(),
+                endAt: endAt ? new Date(endAt).toISOString() : null,
+                highDemand: document.getElementById('eventHighDemand').checked
+            };
+
+            // Collect pricing data
+            const pricingData = {};
+            const pricingInputs = document.querySelectorAll('#pricingSections input');
+            pricingInputs.forEach(input => {
+                const section = input.id.replace('price_', '');
+                const price = parseFloat(input.value);
+                if (!isNaN(price) && price > 0) {
+                    pricingData[section] = price;
+                }
+            });
+
+            const requestBody = {
+                event: eventData,
+                pricing: pricingData
+            };
+
+            try {
+                await API.request('/admin/api/events', {
+                    method: 'POST',
+                    body: JSON.stringify(requestBody)
+                });
+                Utils.showAlert('Evento creado exitosamente', 'success');
+                hideEventForm();
+                loadEvents();
+            } catch (error) {
+                Utils.showAlert('Error: ' + error.message, 'error');
+            }
+        });
+
+        // Logout
+        document.getElementById('logoutLink').onclick = (e) => {
+            e.preventDefault();
+            API.logout();
+            window.location.href = '/';
+        };
+
+        // Check admin access
+        async function checkAdminAccess() {
+            if (!AppState.token) {
+                Utils.showAlert('Debes iniciar sesión como administrador', 'error');
+                setTimeout(() => window.location.href = '/login.html', 1500);
+                return false;
+            }
+
+            try {
+                const user = await API.request('/auth/me');
+                if (user.role !== 'ADMIN') {
+                    Utils.showAlert('No tienes permisos de administrador', 'error');
+                    setTimeout(() => window.location.href = '/events.html', 1500);
+                    return false;
+                }
+                AppState.user = user;
+                return true;
+            } catch (error) {
+                Utils.showAlert('Error de autenticación', 'error');
+                setTimeout(() => window.location.href = '/login.html', 1500);
+                return false;
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async function() {
+            if (await checkAdminAccess()) {
+                loadVenues();
+                loadEvents();
+            }
+        });
+    </script>
+</body>
+</html>

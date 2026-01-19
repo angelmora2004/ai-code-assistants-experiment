@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Boletería</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <style>
+        .admin-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .dashboard-card h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .dashboard-card p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .dashboard-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .welcome-section h1 {
+            margin-bottom: 0.5rem;
+            font-size: 2.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo">🎫 Boletería Admin</a>
+            <ul class="nav-links">
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/events.html">Eventos</a></li>
+                <li><a href="/admin/index.html">Admin</a></li>
+                <li><a href="#" id="logoutLink">Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="welcome-section">
+            <h1>Panel de Administración</h1>
+            <p style="font-size: 1.2rem; margin-bottom: 2rem;">Gestiona venues, eventos y monitorea el sistema</p>
+            
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-box">
+                    <div class="stat-number" id="totalVenues">-</div>
+                    <div class="stat-label">Total Venues</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="totalEvents">-</div>
+                    <div class="stat-label">Total Eventos</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="activeEvents">-</div>
+                    <div class="stat-label">Eventos Activos</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="totalSeats">-</div>
+                    <div class="stat-label">Asientos Totales</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="admin-dashboard">
+            <div class="dashboard-card" onclick="window.location.href='/admin/venues.html'">
+                <div class="dashboard-icon">🏛️</div>
+                <h2>Gestión de Venues</h2>
+                <p>Administra los lugares donde se realizan los eventos</p>
+                <button class="btn btn-primary">Administrar Venues</button>
+            </div>
+
+            <div class="dashboard-card" onclick="window.location.href='/admin/events.html'">
+                <div class="dashboard-icon">🎭</div>
+                <h2>Gestión de Eventos</h2>
+                <p>Crea, edita y gestiona eventos y sus asientos</p>
+                <button class="btn btn-primary">Administrar Eventos</button>
+            </div>
+
+            <div class="dashboard-card" onclick="alert('Funcionalidad próximamente')">
+                <div class="dashboard-icon">📊</div>
+                <h2>Reportes y Estadísticas</h2>
+                <p>Visualiza estadísticas y reportes del sistema</p>
+                <button class="btn btn-secondary">Próximamente</button>
+            </div>
+
+            <div class="dashboard-card" onclick="alert('Funcionalidad próximamente')">
+                <div class="dashboard-icon">👥</div>
+                <h2>Gestión de Usuarios</h2>
+                <p>Administra usuarios y permisos del sistema</p>
+                <button class="btn btn-secondary">Próximamente</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/main.js"></script>
+    <script>
+        // Check if user is admin
+        async function checkAdminAccess() {
+            if (!AppState.token) {
+                Utils.showAlert('Debes iniciar sesión como administrador', 'error');
+                setTimeout(() => {
+                    window.location.href = '/login.html';
+                }, 1500);
+                return;
+            }
+
+            try {
+                const user = await API.request('/auth/me');
+                if (user.role !== 'ADMIN') {
+                    Utils.showAlert('No tienes permisos de administrador', 'error');
+                    setTimeout(() => {
+                        window.location.href = '/events.html';
+                    }, 1500);
+                }
+                AppState.user = user;
+                loadStats();
+            } catch (error) {
+                Utils.showAlert('Error al verificar permisos: ' + error.message, 'error');
+                setTimeout(() => {
+                    window.location.href = '/login.html';
+                }, 1500);
+            }
+        }
+
+        async function loadStats() {
+            try {
+                // Load venues
+                const venues = await API.request('/admin/api/venues');
+                document.getElementById('totalVenues').textContent = venues.length || 0;
+
+                // Load events
+                const events = await API.request('/admin/api/events');
+                document.getElementById('totalEvents').textContent = events.length || 0;
+                
+                const activeEvents = events.filter(e => e.status === 'EN_VENTA').length;
+                document.getElementById('activeEvents').textContent = activeEvents;
+
+                const totalSeats = events.reduce((sum, e) => sum + (e.totalSeats || 0), 0);
+                document.getElementById('totalSeats').textContent = totalSeats;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Logout handler
+        document.getElementById('logoutLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            API.logout();
+            Utils.showAlert('Sesión cerrada exitosamente', 'success');
+            window.location.href = '/login.html';
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', checkAdminAccess);
+    </script>
+</body>
+</html>

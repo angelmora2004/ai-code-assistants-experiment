@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Reservas de Salas</title>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+<header>
+  <h1>🏢 Sistema de Reservas de Salas</h1>
+  <nav>
+    <a href="/static/index.html">Inicio</a>
+    <a href="/static/rooms.html">Salas Disponibles</a>
+    <a href="/static/my-reservations.html">Mis Reservas</a>
+    <a href="/static/admin-rooms.html">Administración</a>
+    <a href="/static/login.html" id="nav-login">Login</a>
+    <a href="/static/register.html" id="nav-register">Registro</a>
+    <a href="#" id="nav-logout" style="display:none; color: #00d4ff; cursor: pointer;">Cerrar Sesión</a>
+  </nav>
+</header>
+
+<script>
+  // Función para actualizar navegación según sesión
+  function updateNavigation() {
+    const token = localStorage.getItem('token');
+    const loginLink = document.getElementById('nav-login');
+    const registerLink = document.getElementById('nav-register');
+    const logoutLink = document.getElementById('nav-logout');
+    
+    if (token) {
+      if (loginLink) loginLink.style.display = 'none';
+      if (registerLink) registerLink.style.display = 'none';
+      if (logoutLink) logoutLink.style.display = 'inline';
+      
+      if (logoutLink) {
+        logoutLink.onclick = (e) => {
+          e.preventDefault();
+          localStorage.removeItem('token');
+          updateNavigation();
+          window.location.href = '/static/index.html';
+        };
+      }
+    } else {
+      if (loginLink) loginLink.style.display = 'inline';
+      if (registerLink) registerLink.style.display = 'inline';
+      if (logoutLink) logoutLink.style.display = 'none';
+    }
+  }
+  
+  // Ejecutar al cargar la página
+  document.addEventListener('DOMContentLoaded', updateNavigation);
+  updateNavigation();
+</script>
+
+<main>
+  <div class="container">
+    <section style="text-align: center; padding: 60px 20px;">
+      <h2 style="font-size: 36px; color: #667eea; margin-bottom: 20px;">Bienvenido al Sistema de Reservas</h2>
+      <p style="font-size: 18px; color: #666; margin-bottom: 40px;">Reserva salas de reuniones de forma rápida y sencilla</p>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; max-width: 900px; margin: 0 auto;">
+        <div class="card">
+          <h3>📋 Explora Salas</h3>
+          <p>Consulta todas las salas disponibles, sus capacidades y recursos</p>
+          <a href="/static/rooms.html">Ver Salas →</a>
+        </div>
+        
+        <div class="card">
+          <h3>📅 Mis Reservas</h3>
+          <p>Gestiona tus reservas actuales y crea nuevas</p>
+          <a href="/static/my-reservations.html">Mis Reservas →</a>
+        </div>
+        
+        <div class="card">
+          <h3>⚙️ Administración</h3>
+          <p>Gestiona salas y su configuración (solo admin)</p>
+          <a href="/static/admin-rooms.html">Administrar →</a>
+        </div>
+      </div>
+
+      <div class="cta-section">
+        <h3>¿Aún no tienes cuenta?</h3>
+        <p>Regístrate ahora para comenzar a reservar salas</p>
+        <button onclick="window.location.href='/static/register.html'">Crear Cuenta →</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>&copy; 2026 Sistema de Reservas de Salas. Todos los derechos reservados.</p>
+</footer>
+</body>
+</html>

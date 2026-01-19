@@ -1,0 +1,46 @@
+# Maven / build
+target/
+!/.mvn/wrapper/maven-wrapper.jar
+
+# IDEs
+.idea/
+**/*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+
+# Sonar
+/.scannerwork/
+/.sonar/
+
+# Coverage
+target/site/
+
+# Credentials and secrets
+.env
+*.jks
+*.keystore
+*.pem
+*.p12
+
+# Misc
+/.idea_modules/
+*.original
+

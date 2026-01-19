@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Órdenes - Boletería Qodo</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">🎭 Boletería Qodo</div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Inicio</a>
+                <a href="events.html" class="nav-link">Eventos</a>
+                <button onclick="logout()" class="btn-logout">Salir</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Mis Órdenes</h1>
+        
+        <div id="ordersList" class="orders-list">
+            <!-- Orders will be loaded here -->
+        </div>
+
+        <div id="noOrders" class="empty-state" style="display:none;">
+            <p>No tienes órdenes aún</p>
+            <a href="events.html" class="btn-primary">Ir a Eventos</a>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadOrders();
+        });
+
+        async function loadOrders() {
+            try {
+                const token = localStorage.getItem('token');
+                
+                // Debug: Check current user
+                const userResponse = await fetch('/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const user = await userResponse.json();
+                console.log('Current user:', user);
+
+                // Load orders
+                const response = await fetch('/orders', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const orders = await response.json();
+                console.log('Orders:', orders);
+
+                if (!Array.isArray(orders) || orders.length === 0) {
+                    document.getElementById('ordersList').style.display = 'none';
+                    document.getElementById('noOrders').style.display = 'block';
+                    return;
+                }
+
+                const ordersList = document.getElementById('ordersList');
+                ordersList.innerHTML = '';
+
+                orders.forEach(order => {
+                    const orderDiv = document.createElement('div');
+                    orderDiv.className = 'order-item';
+                    const statusClass = order.status === 'PAID' ? 'status-success' : 
+                                       order.status === 'PENDING' ? 'status-pending' : 'status-error';
+                    const createdDate = new Date(order.createdAt).toLocaleString('es-ES');
+
+                    orderDiv.innerHTML = `
+                        <h3>Orden #${order.orderId}</h3>
+                        <p>Evento: ${order.eventName}</p>
+                        <p>Total: <strong>$${parseFloat(order.total).toFixed(2)}</strong></p>
+                        <p class="status ${statusClass}">${order.status}</p>
+                        <p>Creado: ${createdDate}</p>
+                    `;
+                    ordersList.appendChild(orderDiv);
+                });
+
+                document.getElementById('ordersList').style.display = 'block';
+                document.getElementById('noOrders').style.display = 'none';
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('ordersList').style.display = 'none';
+                document.getElementById('noOrders').style.display = 'block';
+            }
+        }
+
+        function showOrderStatus(order) {
+            const statusClass = order.status === 'PAID' ? 'status-success' : 
+                               order.status === 'PENDING' ? 'status-pending' : 'status-error';
+            
+            return `
+                <div class="order-item">
+                    <h3>Orden #${order.orderId}</h3>
+                    <p>Total: $${order.total.toFixed(2)}</p>
+                    <p class="status ${statusClass}">${order.status}</p>
+                    <p>Creado: ${new Date(order.createdAt).toLocaleString('es-ES')}</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

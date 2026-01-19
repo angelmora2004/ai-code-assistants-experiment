@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boletería Qodo - Sistema de Reservas</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">🎭 Boletería Qodo</div>
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link">Inicio</a>
+                <a href="events.html" class="nav-link">Eventos</a>
+                <span id="userSection" style="display:none;">
+                    <a href="orders.html" class="nav-link">Mis Órdenes</a>
+                    <button onclick="logout()" class="btn-logout">Salir</button>
+                </span>
+                <span id="authSection">
+                    <a href="login.html" class="nav-link">Iniciar Sesión</a>
+                    <a href="register.html" class="nav-link btn-primary">Registrarse</a>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section class="hero">
+            <h1>Bienvenido a Boletería Qodo</h1>
+            <p>Sistema de reservas y venta de boletos con selección interactiva de asientos</p>
+            <button onclick="goToEvents()" class="btn-primary btn-large">Ver Eventos</button>
+        </section>
+
+        <section class="features">
+            <div class="feature-card">
+                <h3>🎫 Compra Fácil</h3>
+                <p>Selecciona tus asientos y completa la compra en minutos</p>
+            </div>
+            <div class="feature-card">
+                <h3>⏱️ Asientos Temporales</h3>
+                <p>8 minutos para confirmar tu compra con asientos reservados</p>
+            </div>
+            <div class="feature-card">
+                <h3>👥 Sala de Espera</h3>
+                <p>Acceso ordenado para eventos de alta demanda</p>
+            </div>
+            <div class="feature-card">
+                <h3>📱 Tiempo Real</h3>
+                <p>Actualizaciones en vivo del estado de los asientos</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        function goToEvents() {
+            window.location.href = 'events.html';
+        }
+
+        // Check if user is logged in
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            if (token) {
+                document.getElementById('authSection').style.display = 'none';
+                document.getElementById('userSection').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

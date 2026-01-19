@@ -1,0 +1,6 @@
+projectKey=reservas-qodo-js
+serverUrl=http://localhost:9000
+serverVersion=25.9.0.112764
+dashboardUrl=http://localhost:9000/dashboard?id=reservas-qodo-js
+ceTaskId=d4d564ce-5b5a-4b0e-9807-0995f4daf69c
+ceTaskUrl=http://localhost:9000/api/ce/task?id=d4d564ce-5b5a-4b0e-9807-0995f4daf69c

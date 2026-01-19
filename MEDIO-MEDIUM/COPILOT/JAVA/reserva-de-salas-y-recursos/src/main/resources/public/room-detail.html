@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Sala - Sistema de Reservas</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/rooms.html" class="nav-brand">Sistema de Reservas</a>
+            <div class="nav-menu">
+                <a href="/rooms.html" class="nav-link">Salas</a>
+                <a href="/my-reservations.html" class="nav-link">Mis Reservas</a>
+                <a href="/admin/rooms.html" class="nav-link" id="adminLink" style="display: none;">Admin</a>
+                <span class="nav-user" id="navUser"></span>
+                <button class="btn btn-small" id="logoutBtn">Cerrar Sesión</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="error" class="error"></div>
+        
+        <div id="roomDetail"></div>
+
+        <div class="section">
+            <h2>Disponibilidad</h2>
+            <div class="form-group">
+                <label for="dateInput">Seleccionar Fecha:</label>
+                <input type="date" id="dateInput" required>
+                <button class="btn btn-primary" id="checkAvailabilityBtn">Ver Disponibilidad</button>
+            </div>
+            <div id="availabilityDisplay"></div>
+        </div>
+
+        <div class="section">
+            <h2>Crear Reserva</h2>
+            <p style="color: #666; font-size: 0.9em; margin-bottom: 15px;">
+                ℹ️ <strong>Importante:</strong> Las horas deben ingresarse en formato UTC (horario universal). 
+                El sistema acepta reservas entre las 08:00 y 20:00 UTC.
+            </p>
+            <form id="reservationForm">
+                <div class="form-group">
+                    <label for="startTime">Hora de Inicio (UTC):</label>
+                    <input type="datetime-local" id="startTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="endTime">Hora de Fin (UTC):</label>
+                    <input type="datetime-local" id="endTime" required>
+                </div>
+                <div id="reservationError" class="error"></div>
+                <button type="submit" class="btn btn-primary">Crear Reserva</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/room-detail.js"></script>
+</body>
+</html>

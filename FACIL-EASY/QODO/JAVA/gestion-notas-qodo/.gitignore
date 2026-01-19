@@ -1,0 +1,74 @@
+# .gitignore para proyecto Java/Maven (Spring Boot)
+# Ignorar artefactos de construcción y archivos temporales
+
+# Maven
+target/
+dependency-reduced-pom.xml
+release.properties
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+
+# Compiled class files
+*.class
+
+# Packaged archives
+*.jar
+*.war
+*.ear
+
+# IDEs
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+/.vscode/
+
+# Build folders
+out/
+build/
+bin/
+
+# Generated sources and test classes
+generated-sources/
+generated-test-sources/
+test-classes/
+
+# Maven Surefire / Failsafe reports
+target/surefire-reports/
+target/failsafe-reports/
+surefire-reports/
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment files and secrets
+.env
+*.env
+*.keystore
+
+# Temporary files
+*.tmp
+*.swp
+
+# Sonar and build metadata
+.scannerwork/
+sonar/report-task.txt
+
+# IntelliJ local history
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+
+# Gradle (if present)
+.gradle/
+
+# Other
+node_modules/
+npm-debug.log

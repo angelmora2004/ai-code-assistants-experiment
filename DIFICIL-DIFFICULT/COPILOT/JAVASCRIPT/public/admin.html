@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrador - Boletería</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>Boletería - Admin</h1>
+            <div id="nav-user" class="nav-user"></div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="admin-tabs">
+            <button class="tab-btn active" data-tab="venues">Recintos</button>
+            <button class="tab-btn" data-tab="events">Eventos</button>
+        </div>
+
+        <!-- Venues Tab -->
+        <div id="venues-tab" class="tab-content active">
+            <div class="page-header">
+                <h2>Gestión de Recintos</h2>
+                <button id="new-venue-btn" class="btn btn-primary">Nuevo Recinto</button>
+            </div>
+            
+            <div id="venues-list" class="admin-list">
+                <div class="loading">Cargando recintos...</div>
+            </div>
+
+            <div id="venue-form" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h3 id="venue-form-title">Crear Recinto</h3>
+                    <form id="create-venue-form">
+                        <div class="form-group">
+                            <label>Nombre</label>
+                            <input type="text" id="venue-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Secciones (JSON)</label>
+                            <textarea id="venue-layout" rows="10" required placeholder='{"sections": [{"name": "VIP", "rows": 5, "seatsPerRow": 10}]}'></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Crear</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events Tab -->
+        <div id="events-tab" class="tab-content">
+            <div class="page-header">
+                <h2>Gestión de Eventos</h2>
+                <button id="new-event-btn" class="btn btn-primary">Nuevo Evento</button>
+            </div>
+            
+            <div id="events-list" class="admin-list">
+                <div class="loading">Cargando eventos...</div>
+            </div>
+
+            <div id="event-form" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <span class="close">&times;</span>
+                    <h3 id="event-form-title">Crear Evento</h3>
+                    <form id="create-event-form">
+                        <div class="form-group">
+                            <label>Nombre</label>
+                            <input type="text" id="event-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Recinto</label>
+                            <select id="event-venue" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha y Hora (UTC)</label>
+                            <input type="datetime-local" id="event-start" required>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="event-high-demand">
+                                Alta Demanda (requiere cola)
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Precios por Sección (JSON)</label>
+                            <textarea id="event-pricing" rows="5" required placeholder='[{"section": "VIP", "price": 100.00}]'></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="event-submit-btn">Crear</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="error-message" class="error-message"></div>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>

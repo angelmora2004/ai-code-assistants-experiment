@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página de Pago</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header>
+        <h1>Finalizar Compra</h1>
+    </header>
+    <main class="payment-container">
+        <div id="order-summary" class="order-summary-box">
+            <h2>Resumen de tu Orden</h2>
+            <div id="order-details">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+
+        <div class="payment-form-box">
+            <h2>Información de Pago</h2>
+            <form id="payment-form">
+                <div class="form-group">
+                    <label for="card-number">Número de Tarjeta</label>
+                    <input type="text" id="card-number" placeholder="XXXX XXXX XXXX XXXX" required value="4242 4242 4242 4242">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="expiry-date">Fecha de Expiración</label>
+                        <input type="text" id="expiry-date" placeholder="MM/AA" required value="12/25">
+                    </div>
+                    <div class="form-group">
+                        <label for="cvc">CVC</label>
+                        <input type="text" id="cvc" placeholder="123" required value="123">
+                    </div>
+                </div>
+                <button type="submit" id="pay-button" disabled>Pagar</button>
+                <div id="payment-error" class="error-message"></div>
+            </form>
+        </div>
+    </main>
+    <script src="/js/payment.js"></script>
+</body>
+</html>

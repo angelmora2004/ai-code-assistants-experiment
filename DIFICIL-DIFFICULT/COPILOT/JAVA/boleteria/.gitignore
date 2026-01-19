@@ -1,0 +1,55 @@
+# Maven build output
+/target/
+
+# Compiled class files
+*.class
+
+# Log files
+*.log
+logs/
+
+# Package files
+*.jar
+*.war
+*.ear
+*.jar.original
+
+# Generated sources (build)
+/generated-sources/
+
+# IDEs and editors
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*~
+*.swp
+*.tmp
+*.bak
+
+# Environment files
+.env
+.env.*
+
+# Node modules (if present)
+node_modules/
+
+# Backup and local files
+*.orig

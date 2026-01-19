@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gestión de Estudiantes y Notas</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Estudiantes</h1>
+
+    <section class="card">
+      <h2>Crear estudiante</h2>
+      <form id="create-student-form">
+        <input type="text" id="student-name" placeholder="Nombre" required />
+        <input type="email" id="student-email" placeholder="Correo" required />
+        <button type="submit">Crear</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Agregar nota</h2>
+      <form id="add-grade-form">
+        <input type="number" id="grade-student-id" placeholder="ID Estudiante" required />
+        <input type="number" id="grade-value" placeholder="Nota" step="0.01" required />
+        <button type="submit">Agregar</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Filtrar por promedio mayor que...</h2>
+      <form id="filter-form">
+        <input type="number" id="min-average" placeholder="Valor mínimo" step="0.01" required />
+        <button type="submit">Filtrar</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Listado</h2>
+      <button id="refresh">Actualizar</button>
+      <table id="students-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Promedio</th>
+            <th># Notas</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

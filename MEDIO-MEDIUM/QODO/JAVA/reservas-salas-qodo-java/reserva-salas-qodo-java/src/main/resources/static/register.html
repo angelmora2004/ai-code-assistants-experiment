@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crear Cuenta</title>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+<header>
+  <h1>🏢 Sistema de Reservas de Salas</h1>
+  <nav>
+    <a href="/static/index.html">Inicio</a>
+    <a href="/static/rooms.html">Salas Disponibles</a>
+    <a href="/static/my-reservations.html">Mis Reservas</a>
+    <a href="/static/admin-rooms.html">Administración</a>
+    <a href="/static/login.html" id="nav-login">Login</a>
+    <a href="/static/register.html" id="nav-register">Registro</a>
+    <a href="#" id="nav-logout" style="display:none; color: #00d4ff; cursor: pointer;">Cerrar Sesión</a>
+  </nav>
+</header>
+
+<script>
+  function updateNavigation() {
+    const token = localStorage.getItem('token');
+    const loginLink = document.getElementById('nav-login');
+    const registerLink = document.getElementById('nav-register');
+    const logoutLink = document.getElementById('nav-logout');
+    
+    if (token) {
+      if (loginLink) loginLink.style.display = 'none';
+      if (registerLink) registerLink.style.display = 'none';
+      if (logoutLink) logoutLink.style.display = 'inline';
+      
+      if (logoutLink) {
+        logoutLink.onclick = (e) => {
+          e.preventDefault();
+          localStorage.removeItem('token');
+          updateNavigation();
+          window.location.href = '/static/index.html';
+        };
+      }
+    } else {
+      if (loginLink) loginLink.style.display = 'inline';
+      if (registerLink) registerLink.style.display = 'inline';
+      if (logoutLink) logoutLink.style.display = 'none';
+    }
+  }
+  
+  document.addEventListener('DOMContentLoaded', updateNavigation);
+  updateNavigation();
+</script>
+
+<main>
+  <div class="container" style="max-width: 500px; margin-top: 60px;">
+    <div class="form-container">
+      <h2>Crear Nueva Cuenta</h2>
+      
+      <div id="error" class="error" style="display: none;"></div>
+      
+      <form class="form" id="form">
+        <input type="text" id="name" placeholder="Nombre completo" required />
+        <input type="email" id="email" placeholder="Correo electrónico" required />
+        <input type="password" id="password" placeholder="Contraseña" minlength="6" required />
+        <button type="submit" style="width: 100%;">✓ Crear Cuenta</button>
+      </form>
+      
+      <div class="form-footer">
+        <p>¿Ya tienes cuenta?</p>
+        <a href="/static/login.html">Iniciar sesión →</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>&copy; 2026 Sistema de Reservas de Salas. Todos los derechos reservados.</p>
+</footer>
+
+<script>
+  const form = document.getElementById('form');
+  const errorDiv = document.getElementById('error');
+  
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorDiv.style.display = 'none';
+    
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    
+    if (password.length < 6) {
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = '❌ La contraseña debe tener al menos 6 caracteres';
+      return;
+    }
+    
+    try {
+      const res = await fetch('/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        throw new Error(data.message || 'Error al crear cuenta');
+      }
+      
+      localStorage.setItem('token', data.token);
+      window.location.href = '/static/rooms.html';
+    } catch (err) {
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = '❌ ' + err.message;
+    }
+  });
+</script>
+</body>
+</html>

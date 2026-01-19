@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Evento - Boletería Qodo</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">🎭 Boletería Qodo</div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Inicio</a>
+                <a href="events.html" class="nav-link">Eventos</a>
+                <button onclick="logout()" class="btn-logout">Salir</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 id="eventName"></h1>
+        <div id="eventInfo" class="event-info"></div>
+        
+        <h2>Selecciona tus Asientos</h2>
+        <div id="seatMap" class="seat-map">
+            <!-- Seats will be loaded here -->
+        </div>
+
+        <div id="selectedSeats" class="selected-seats">
+            <h3>Asientos Seleccionados: <span id="selectedCount">0</span></h3>
+            <div id="selectedList"></div>
+            <div id="totalPrice">Total: $0.00</div>
+            <button id="buyBtn" onclick="createHold()" class="btn-primary btn-block" style="display:none;">Reservar Asientos</button>
+        </div>
+
+        <div id="holdInfo" style="display:none;" class="hold-info">
+            <h3>Reserva Confirmada</h3>
+            <p>ID de Reserva: <strong id="holdId"></strong></p>
+            <p>Expira en: <strong id="expiresAt"></strong></p>
+            <p id="ttlCountdown">Tiempo restante: <span id="ttl">8:00</span></p>
+            <button onclick="proceedToPayment()" class="btn-primary">Confirmar Compra</button>
+            <button onclick="cancelHold()" class="btn-secondary">Cancelar Reserva</button>
+        </div>
+
+        <div id="message" class="message"></div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        let selectedSeats = new Set();
+        let eventId;
+        let priceTiers = {};
+        let currentHold = null;
+        let seatsMap = {}; // Map to store seat info by seatKey
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            const params = new URLSearchParams(window.location.search);
+            eventId = params.get('id');
+            loadEventDetails();
+        });
+
+        async function loadEventDetails() {
+            try {
+                const response = await fetch(`/events/${eventId}`);
+                const event = await response.json();
+                
+                document.getElementById('eventName').textContent = event.name;
+                const startDate = new Date(event.startAt).toLocaleString('es-ES');
+                document.getElementById('eventInfo').innerHTML = `
+                    <p>📅 Fecha: ${startDate}</p>
+                    <p>Estado: ${event.status}</p>
+                    <p>Asientos: ${event.availableSeats} disponibles de ${event.totalSeats}</p>
+                `;
+
+                // Load seats
+                loadSeats(event);
+            } catch (error) {
+                showMessage('Error cargando evento', 'error');
+            }
+        }
+
+        async function loadSeats(event) {
+            try {
+                // Create seat map from event data
+                const seatMap = document.getElementById('seatMap');
+                seatMap.innerHTML = '';
+                
+                const sections = ['A', 'B', 'C', 'D'];
+
+                // Build seatsMap from event.seats
+                event.seats.forEach(seat => {
+                    const key = `${seat.section}${seat.row}-${seat.number}`;
+                    seatsMap[key] = {
+                        seatId: seat.seatId,
+                        section: seat.section,
+                        row: seat.row,
+                        number: seat.number,
+                        status: seat.status
+                    };
+                });
+
+                // Get max rows and columns from event.seats
+                let maxRows = 0, maxCols = 0;
+                event.seats.forEach(seat => {
+                    if (seat.row > maxRows) maxRows = seat.row;
+                    if (seat.number > maxCols) maxCols = seat.number;
+                });
+
+                sections.forEach(section => {
+                    const sectionDiv = document.createElement('div');
+                    sectionDiv.className = 'section';
+                    sectionDiv.innerHTML = `<h4>Sección ${section}</h4>`;
+                    
+                    const grid = document.createElement('div');
+                    grid.className = 'seat-grid';
+                    
+                    for (let row = 1; row <= maxRows; row++) {
+                        for (let col = 1; col <= maxCols; col++) {
+                            const seatKey = `${section}${row}-${col}`;
+                            const seatInfo = seatsMap[seatKey];
+                            
+                            if (seatInfo) {
+                                const seat = document.createElement('div');
+                                seat.className = `seat ${seatInfo.status === 'AVAILABLE' ? 'available' : 'sold'}`;
+                                seat.textContent = col;
+                                
+                                if (seatInfo.status === 'AVAILABLE') {
+                                    seat.onclick = () => toggleSeat(seatKey, seatInfo.seatId, seat);
+                                }
+                                grid.appendChild(seat);
+                            }
+                        }
+                    }
+                    
+                    sectionDiv.appendChild(grid);
+                    seatMap.appendChild(sectionDiv);
+                });
+            } catch (error) {
+                showMessage('Error cargando asientos', 'error');
+            }
+        }
+
+        function toggleSeat(seatKey, seatId, seatElement) {
+            if (seatElement.classList.contains('available')) {
+                if (selectedSeats.has(seatKey)) {
+                    selectedSeats.delete(seatKey);
+                    seatElement.classList.remove('selected');
+                } else {
+                    if (selectedSeats.size < 6) {
+                        selectedSeats.add(seatKey);
+                        seatElement.classList.add('selected');
+                    } else {
+                        showMessage('Máximo 6 asientos por reserva', 'error');
+                        return;
+                    }
+                }
+                updateSelectedSeats();
+            }
+        }
+
+        function updateSelectedSeats() {
+            document.getElementById('selectedCount').textContent = selectedSeats.size;
+            const selectedList = document.getElementById('selectedList');
+            selectedList.innerHTML = Array.from(selectedSeats).map(s => `<span class="seat-badge">${s}</span>`).join('');
+            
+            const totalPrice = selectedSeats.size * 100; // TODO: Calculate with actual prices
+            document.getElementById('totalPrice').textContent = `Total: $${totalPrice.toFixed(2)}`;
+            
+            document.getElementById('buyBtn').style.display = selectedSeats.size > 0 ? 'block' : 'none';
+        }
+
+        async function createHold() {
+            if (selectedSeats.size === 0) {
+                showMessage('Selecciona al menos un asiento', 'error');
+                return;
+            }
+
+            try {
+                // Map selected seat keys to seat IDs
+                const seatIds = Array.from(selectedSeats).map(seatKey => seatsMap[seatKey].seatId);
+
+                const response = await fetch(`/holds/events/${eventId}/create`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({
+                        seatIds: seatIds
+                    })
+                });
+
+                if (response.ok) {
+                    const hold = await response.json();
+                    currentHold = hold;
+                    showHoldInfo(hold);
+                    startTTLTimer(hold.expiresAt);
+                } else {
+                    const error = await response.json();
+                    showMessage(error.message || 'Error creando reserva', 'error');
+                }
+            } catch (error) {
+                showMessage('Error de conexión', 'error');
+            }
+        }
+
+        function showHoldInfo(hold) {
+            document.getElementById('buyBtn').style.display = 'none';
+            document.getElementById('selectedSeats').style.display = 'none';
+            document.getElementById('holdInfo').style.display = 'block';
+            document.getElementById('holdId').textContent = hold.holdId;
+        }
+
+        function startTTLTimer(expiresAt) {
+            const expiresTime = new Date(expiresAt).getTime();
+            const interval = setInterval(() => {
+                const now = new Date().getTime();
+                const remaining = expiresTime - now;
+                
+                if (remaining <= 0) {
+                    clearInterval(interval);
+                    showMessage('Tu reserva ha expirado', 'error');
+                    location.reload();
+                } else {
+                    const minutes = Math.floor(remaining / 60000);
+                    const seconds = Math.floor((remaining % 60000) / 1000);
+                    document.getElementById('ttl').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function proceedToPayment() {
+            createOrder();
+        }
+
+        async function createOrder() {
+            try {
+                const response = await fetch(`/orders`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                        'X-Idempotency-Key': `${currentHold.holdId}-${Date.now()}`
+                    },
+                    body: JSON.stringify({
+                        holdId: currentHold.holdId
+                    })
+                });
+
+                if (response.ok) {
+                    const order = await response.json();
+                    showMessage('¡Compra realizada exitosamente! Tu orden: ' + order.orderId, 'success');
+                    setTimeout(() => {
+                        window.location.href = 'orders.html';
+                    }, 2000);
+                } else {
+                    const error = await response.json();
+                    showMessage(error.message || 'Error procesando compra', 'error');
+                }
+            } catch (error) {
+                showMessage('Error de conexión', 'error');
+            }
+        }
+
+        function proceedToCheckout() {
+            window.location.href = `checkout.html?eventId=${eventId}&holdId=${currentHold.holdId}`;
+        }
+
+        function cancelHold() {
+            // TODO: Call DELETE /holds/:id
+            location.reload();
+        }
+
+        function showMessage(msg, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = msg;
+            messageDiv.className = 'message ' + type;
+        }
+    </script>
+</body>
+</html>

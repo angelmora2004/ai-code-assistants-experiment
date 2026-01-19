@@ -1,0 +1,91 @@
+
+# ----- Build / dependency directories -----
+# Maven
+/target/
+dependency-reduced-pom.xml
+release.properties
+pom.xml.tag
+pom.xml.next
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+buildNumber.properties
+
+# Gradle (if any)
+/.gradle/
+build/
+
+# Generated sources and classes
+generated-sources/
+generated-sources/**
+generated-test-sources/
+*.class
+
+# ----- IDE / Editor -----
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# VS Code
+.vscode/
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# ----- Logs and runtime files -----
+*.log
+logs/
+hs_err_pid*
+*.pid
+
+# ----- OS / system files -----
+desktop.ini
+
+# ----- Test outputs -----
+test-classes/
+surefire-reports/
+failsafe-reports/
+
+# ----- Temporary files -----
+*.tmp
+*.temp
+*.swp
+
+# ----- Security / credentials -----
+# Do NOT commit local credential or environment files. Keep templates instead.
+.env
+.env.*
+credentials.properties
+secrets.properties
+application-local.properties
+application-dev.properties
+application.properties.local
+
+# If you intentionally keep a non-sensitive application.properties for examples,
+# keep an example file and ignore local overrides. (Adjust to your policy.)
+# /src/main/resources/application.properties
+
+# ----- Packages -----
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+
+# ----- Misc -----
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Keep Maven wrapper scripts but ignore the wrapper jar if you prefer (optional)
+!mvnw
+!mvnw.cmd
+.mvn/wrapper/maven-wrapper.properties
+# If you do NOT want to commit the wrapper binary, uncomment the next line
+# .mvn/wrapper/maven-wrapper.jar

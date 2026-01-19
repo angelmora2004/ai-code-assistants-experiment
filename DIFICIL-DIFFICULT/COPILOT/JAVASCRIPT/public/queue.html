@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sala de Espera - Boletería</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>Boletería</h1>
+            <div id="nav-user" class="nav-user"></div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="queue-container">
+            <h2>Sala de Espera</h2>
+            <div id="queue-status" class="queue-status">
+                <div class="loading">Conectando a la cola...</div>
+            </div>
+            <div id="queue-info" class="queue-info" style="display: none;">
+                <div class="queue-position">
+                    <h3>Tu posición en la cola</h3>
+                    <div id="position-number" class="position-number">0</div>
+                </div>
+                <p class="queue-message">Por favor espera. Serás admitido automáticamente cuando sea tu turno.</p>
+                <div id="admitted-message" class="admitted-message" style="display: none;">
+                    <h3>¡Has sido admitido!</h3>
+                    <p>Redirigiendo al evento...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/queue.js"></script>
+</body>
+</html>

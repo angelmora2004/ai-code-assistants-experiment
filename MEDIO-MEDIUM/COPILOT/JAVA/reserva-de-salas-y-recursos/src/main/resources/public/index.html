@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Reservas de Salas</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>Sistema de Reservas de Salas y Recursos</h1>
+            <p>Gestiona y reserva salas de manera eficiente</p>
+            <div class="hero-buttons">
+                <a href="/login.html" class="btn btn-primary">Iniciar Sesión</a>
+                <a href="/register.html" class="btn btn-secondary">Registrarse</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Redirect if already logged in
+        const token = document.cookie.split('; ').find(row => row.startsWith('token='));
+        if (token) {
+            window.location.href = '/rooms.html';
+        }
+    </script>
+</body>
+</html>

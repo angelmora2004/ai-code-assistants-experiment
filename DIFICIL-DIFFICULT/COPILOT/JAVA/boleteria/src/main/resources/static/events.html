@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eventos - Boletería</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo">🎫 Boletería</a>
+            <ul class="nav-links">
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/events.html">Eventos</a></li>
+                <li><a href="/login.html" id="loginLink">Iniciar Sesión</a></li>
+                <li><a href="/register.html" id="registerLink">Registrarse</a></li>
+                <li><a href="/admin/venues.html" id="adminLink" style="display: none;">Admin</a></li>
+                <li><a href="#" id="logoutLink" style="display: none;">Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="page-header">
+            <div class="card" style="text-align: center; margin: 2rem 0;">
+                <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #333;">
+                    Eventos Disponibles
+                </h1>
+                <p style="color: #666; font-size: 1.1rem;">
+                    Descubre los mejores eventos y reserva tus asientos
+                </p>
+            </div>
+        </section>
+
+        <section class="filters">
+            <div class="card" style="margin-bottom: 2rem;">
+                <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
+                    <div class="form-group" style="margin: 0; min-width: 200px;">
+                        <label for="searchEvents">Buscar eventos:</label>
+                        <input type="text" id="searchEvents" placeholder="Nombre del evento..." style="margin-top: 0.5rem;">
+                    </div>
+                    
+                    <div class="form-group" style="margin: 0; min-width: 150px;">
+                        <label for="categoryFilter">Categoría:</label>
+                        <select id="categoryFilter" style="margin-top: 0.5rem;">
+                            <option value="">Todas</option>
+                            <option value="MUSIC">Música</option>
+                            <option value="THEATER">Teatro</option>
+                            <option value="SPORTS">Deportes</option>
+                            <option value="OTHER">Otros</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" style="margin: 0; min-width: 150px;">
+                        <label for="statusFilter">Estado:</label>
+                        <select id="statusFilter" style="margin-top: 0.5rem;">
+                            <option value="">Todos</option>
+                            <option value="EN_VENTA">En Venta</option>
+                            <option value="AGOTADO">Agotado</option>
+                            <option value="EN_ESPERA">En Espera</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-secondary" onclick="clearFilters()" style="margin-top: 1.5rem;">
+                        Limpiar Filtros
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="events-loading" id="eventsLoading">
+            <div class="card" style="text-align: center; padding: 3rem;">
+                <div class="loading" style="width: 40px; height: 40px; margin: 0 auto 1rem;"></div>
+                <p>Cargando eventos...</p>
+            </div>
+        </section>
+
+        <section class="events-list" id="eventsList" style="display: none;">
+            <div class="event-grid" id="eventsGrid">
+                <!-- Events will be loaded here -->
+            </div>
+        </section>
+
+        <section class="no-events" id="noEvents" style="display: none;">
+            <div class="card" style="text-align: center; padding: 3rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🎭</div>
+                <h2 style="color: #666; margin-bottom: 1rem;">No se encontraron eventos</h2>
+                <p style="color: #999;">
+                    No hay eventos que coincidan con los filtros seleccionados.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let allEvents = [];
+        let filteredEvents = [];
+
+        async function loadEvents() {
+            try {
+                showLoading();
+                allEvents = await API.getEvents();
+                filteredEvents = [...allEvents];
+                displayEvents(filteredEvents);
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                showNoEvents('Error al cargar los eventos: ' + error.message);
+            }
+        }
+
+        function displayEvents(events) {
+            const eventsGrid = document.getElementById('eventsGrid');
+            
+            if (events.length === 0) {
+                showNoEvents();
+                return;
+            }
+
+            eventsGrid.innerHTML = '';
+            
+            events.forEach(event => {
+                const eventCard = createEventCard(event);
+                eventsGrid.appendChild(eventCard);
+            });
+
+            document.getElementById('eventsList').style.display = 'block';
+            document.getElementById('noEvents').style.display = 'none';
+        }
+
+        function createEventCard(event) {
+            const card = document.createElement('div');
+            card.className = 'event-card fade-in';
+            
+            const eventDate = new Date(event.startAt);
+            const now = new Date();
+            const isUpcoming = eventDate > now;
+            
+            card.innerHTML = `
+                <div class="event-image">
+                    ${getEventIcon(event.category)}
+                </div>
+                <div class="event-content">
+                    <h3 class="event-title">${event.name}</h3>
+                    <div class="event-date">
+                        📅 ${formatEventDate(eventDate)}
+                    </div>
+                    <div class="event-venue" style="color: #666; margin-bottom: 0.5rem; font-size: 0.9rem;">
+                        📍 ${event.venue.name}
+                    </div>
+                    <div class="event-description">
+                        ${event.description || 'Descripción no disponible'}
+                    </div>
+                    <div class="event-status" style="margin: 1rem 0;">
+                        ${getStatusBadge(event.status, event.availableSeats, event.totalSeats)}
+                    </div>
+                    <div class="event-footer">
+                        <div class="event-price">
+                            ${event.minPrice ? Utils.formatPrice(event.minPrice) : 'Consultar precio'}
+                        </div>
+                        <div class="event-actions">
+                            ${getActionButtons(event, isUpcoming)}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function getEventIcon(category) {
+            const icons = {
+                'MUSIC': '🎵 Música',
+                'THEATER': '🎭 Teatro',
+                'SPORTS': '⚽ Deportes',
+                'OTHER': '🎪 Evento'
+            };
+            return icons[category] || '🎪 Evento';
+        }
+
+        function formatEventDate(date) {
+            const options = {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            return date.toLocaleDateString('es-ES', options);
+        }
+
+        function getStatusBadge(status, availableSeats, totalSeats) {
+            const occupancyPercentage = Math.round(((totalSeats - availableSeats) / totalSeats) * 100);
+            
+            switch (status) {
+                case 'EN_VENTA':
+                    if (availableSeats === 0) {
+                        return '<span style="background: #ff4757; color: white; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem;">AGOTADO</span>';
+                    } else if (occupancyPercentage > 80) {
+                        return '<span style="background: #ffa502; color: white; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem;">POCAS ENTRADAS</span>';
+                    } else {
+                        return '<span style="background: #2ed573; color: white; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem;">DISPONIBLE</span>';
+                    }
+                case 'AGOTADO':
+                    return '<span style="background: #ff4757; color: white; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem;">AGOTADO</span>';
+                case 'EN_ESPERA':
+                    return '<span style="background: #ffa502; color: white; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem;">EN ESPERA</span>';
+                default:
+                    return '';
+            }
+        }
+
+        function getActionButtons(event, isUpcoming) {
+            if (!isUpcoming || event.status === 'EN_ESPERA') {
+                return '<button class="btn" style="background: #666; color: white; cursor: not-allowed;" disabled>No Disponible</button>';
+            }
+
+            if (event.status === 'AGOTADO' || event.availableSeats === 0) {
+                if (isAuthenticated()) {
+                    return `<button class="btn btn-secondary" onclick="joinEventQueue(${event.id})">Unirse a Cola</button>`;
+                } else {
+                    return '<a href="/login.html" class="btn btn-secondary">Iniciar Sesión</a>';
+                }
+            }
+
+            return `<a href="/event.html?id=${event.id}" class="btn btn-primary">Reservar Ahora</a>`;
+        }
+
+        function showLoading() {
+            document.getElementById('eventsLoading').style.display = 'block';
+            document.getElementById('eventsList').style.display = 'none';
+            document.getElementById('noEvents').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('eventsLoading').style.display = 'none';
+        }
+
+        function showNoEvents(message = 'No se encontraron eventos que coincidan con los filtros seleccionados.') {
+            document.getElementById('eventsList').style.display = 'none';
+            document.getElementById('noEvents').style.display = 'block';
+            document.querySelector('#noEvents p').textContent = message;
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchEvents').value.toLowerCase().trim();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            filteredEvents = allEvents.filter(event => {
+                const matchesSearch = !searchTerm || 
+                    event.name.toLowerCase().includes(searchTerm) ||
+                    event.venue.name.toLowerCase().includes(searchTerm) ||
+                    (event.description && event.description.toLowerCase().includes(searchTerm));
+
+                const matchesCategory = !categoryFilter || event.category === categoryFilter;
+                const matchesStatus = !statusFilter || event.status === statusFilter;
+
+                return matchesSearch && matchesCategory && matchesStatus;
+            });
+
+            displayEvents(filteredEvents);
+        }
+
+        function clearFilters() {
+            document.getElementById('searchEvents').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            applyFilters();
+        }
+
+        async function joinEventQueue(eventId) {
+            if (!isAuthenticated()) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            try {
+                const result = await API.joinQueue(eventId);
+                Utils.showAlert('Te has unido a la cola de espera', 'success');
+                // Redirect to queue page
+                window.location.href = `/queue.html?eventId=${eventId}`;
+            } catch (error) {
+                Utils.showAlert('Error al unirse a la cola: ' + error.message, 'error');
+            }
+        }
+
+        // Event listeners
+        document.getElementById('searchEvents').addEventListener('input', applyFilters);
+        document.getElementById('categoryFilter').addEventListener('change', applyFilters);
+        document.getElementById('statusFilter').addEventListener('change', applyFilters);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateNavigation();
+            loadEvents();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evento - Boletería</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo">🎫 Boletería</a>
+            <ul class="nav-links">
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/events.html">Eventos</a></li>
+                <li><a href="/login.html" id="loginLink">Iniciar Sesión</a></li>
+                <li><a href="/register.html" id="registerLink">Registrarse</a></li>
+                <li><a href="/admin/venues.html" id="adminLink" style="display: none;">Admin</a></li>
+                <li><a href="#" id="logoutLink" style="display: none;">Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="loading" id="pageLoading">
+            <div class="card" style="text-align: center; padding: 3rem;">
+                <div class="loading" style="width: 40px; height: 40px; margin: 0 auto 1rem;"></div>
+                <p>Cargando evento...</p>
+            </div>
+        </section>
+
+        <section class="event-details" id="eventDetails" style="display: none;">
+            <!-- Event info will be loaded here -->
+        </section>
+
+        <section class="seat-selection" id="seatSelection" style="display: none;">
+            <div class="card">
+                <h2 style="margin-bottom: 1rem; color: #333;">Seleccionar Asientos</h2>
+                
+                <div id="holdTimer" class="ttl-counter" style="display: none;">
+                    <div>Tiempo restante para completar la reserva:</div>
+                    <span class="ttl-time" id="ttlTime">15:00</span>
+                    <div>Los asientos se liberarán automáticamente cuando expire el tiempo</div>
+                </div>
+
+                <div class="seat-map" id="seatMap">
+                    <!-- Seat map will be rendered here -->
+                </div>
+
+                <div class="selection-summary" id="selectionSummary" style="display: none;">
+                    <div class="card" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; margin-top: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">Resumen de Selección</h3>
+                        <div id="selectedSeats">
+                            <!-- Selected seats will be listed here -->
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.3);">
+                            <div>
+                                <strong>Total: <span id="totalPrice">$0.00</span></strong>
+                            </div>
+                            <div style="display: flex; gap: 1rem;">
+                                <button class="btn" onclick="clearSelection()" style="background: rgba(255,255,255,0.2); border: 2px solid white;">
+                                    Limpiar Selección
+                                </button>
+                                <button class="btn" onclick="reserveSeats()" id="reserveBtn" style="background: white; color: #667eea;">
+                                    Reservar Asientos
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="best-seats-suggestion" style="margin-top: 2rem;">
+                    <button class="btn btn-secondary" onclick="selectBestSeats()" id="bestSeatsBtn">
+                        🎯 Sugerir Mejores Asientos Disponibles
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="queue-info" id="queueInfo" style="display: none;">
+            <div class="queue-status">
+                <h2>Evento con Alta Demanda</h2>
+                <p class="queue-message">
+                    Este evento está lleno. Únete a la cola de espera para ser notificado cuando se liberen asientos.
+                </p>
+                <button class="btn btn-primary" onclick="joinEventQueue()" id="joinQueueBtn">
+                    Unirse a Cola de Espera
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script>
+        let currentEvent = null;
+        let currentSeats = [];
+        let selectedSeats = [];
+        let eventStream = null;
+        let currentHold = null;
+        let ttlInterval = null;
+
+        // Get event ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const eventId = urlParams.get('id');
+
+        if (!eventId) {
+            showNotification('ID de evento no válido', 'error');
+            window.location.href = '/events.html';
+        }
+
+        async function loadEventDetails() {
+            try {
+                document.getElementById('pageLoading').style.display = 'block';
+                
+                currentEvent = await getEvent(eventId);
+                if (!currentEvent) {
+                    throw new Error('Evento no encontrado');
+                }
+
+                currentSeats = await getSeats(eventId);
+                
+                displayEventDetails();
+                setupEventStream();
+                
+                document.getElementById('pageLoading').style.display = 'none';
+            } catch (error) {
+                document.getElementById('pageLoading').style.display = 'none';
+                showNotification('Error al cargar el evento: ' + error.message, 'error');
+                setTimeout(() => {
+                    window.location.href = '/events.html';
+                }, 3000);
+            }
+        }
+
+        function displayEventDetails() {
+            const eventDetails = document.getElementById('eventDetails');
+            const eventDate = new Date(currentEvent.startAt);
+            
+            eventDetails.innerHTML = `
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; align-items: start;">
+                        <div class="event-image" style="height: 300px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                            ${getEventIcon(currentEvent.category)}
+                        </div>
+                        <div>
+                            <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #333;">${currentEvent.name}</h1>
+                            <div style="display: grid; gap: 0.8rem; margin-bottom: 2rem;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; color: #666;">
+                                    <span style="font-size: 1.2rem;">📅</span>
+                                    <span>${formatEventDate(eventDate)}</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; color: #666;">
+                                    <span style="font-size: 1.2rem;">📍</span>
+                                    <span>${currentEvent.venue.name} - ${currentEvent.venue.address}</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; color: #666;">
+                                    <span style="font-size: 1.2rem;">🎫</span>
+                                    <span>${currentEvent.availableSeats} de ${currentEvent.totalSeats} asientos disponibles</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; color: #666;">
+                                    <span style="font-size: 1.2rem;">💰</span>
+                                    <span>Desde ${formatPrice(currentEvent.minPrice)}</span>
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 2rem;">
+                                <h3 style="margin-bottom: 0.5rem; color: #333;">Descripción</h3>
+                                <p style="color: #666; line-height: 1.6;">${currentEvent.description || 'Sin descripción disponible'}</p>
+                            </div>
+                            ${getEventStatusInfo()}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            eventDetails.style.display = 'block';
+
+            // Show appropriate section based on event availability
+            if (currentEvent.status === 'EN_VENTA' && currentEvent.availableSeats > 0) {
+                document.getElementById('seatSelection').style.display = 'block';
+                renderSeatMap();
+            } else {
+                document.getElementById('queueInfo').style.display = 'block';
+            }
+        }
+
+        function getEventIcon(category) {
+            const icons = {
+                'MUSIC': '🎵 Evento Musical',
+                'THEATER': '🎭 Teatro',
+                'SPORTS': '⚽ Evento Deportivo',
+                'OTHER': '🎪 Evento Especial'
+            };
+            return icons[category] || '🎪 Evento';
+        }
+
+        function formatEventDate(date) {
+            const options = {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                weekday: 'long'
+            };
+            return date.toLocaleDateString('es-ES', options);
+        }
+
+        function getEventStatusInfo() {
+            if (currentEvent.status === 'CANCELLED') {
+                return `<div class="order-status failed">EVENTO CANCELADO</div>`;
+            }
+            
+            if (currentEvent.availableSeats === 0) {
+                return `<div class="order-status failed">EVENTO AGOTADO</div>`;
+            }
+
+            const occupancy = ((currentEvent.totalSeats - currentEvent.availableSeats) / currentEvent.totalSeats) * 100;
+            
+            if (occupancy > 80) {
+                return `<div class="order-status pending">ÚLTIMAS ENTRADAS DISPONIBLES</div>`;
+            }
+            
+            return `<div class="order-status completed">ENTRADAS DISPONIBLES</div>`;
+        }
+
+        function renderSeatMap() {
+            const seatMapContainer = document.getElementById('seatMap');
+            createSeatMap(seatMapContainer, currentSeats, currentEvent.venue, onSeatSelect);
+        }
+
+        function onSeatSelect(seat) {
+            if (currentHold) {
+                showNotification('Ya tienes asientos reservados. Completa la compra o espera a que expire la reserva.', 'warning');
+                return;
+            }
+
+            const maxSeats = 10; // From app properties
+            const seatElement = document.querySelector(`[data-seat-id="${seat.id}"]`);
+            
+            if (selectedSeats.find(s => s.id === seat.id)) {
+                // Deselect seat
+                selectedSeats = selectedSeats.filter(s => s.id !== seat.id);
+                seatElement.classList.remove('selected');
+            } else {
+                // Select seat
+                if (selectedSeats.length >= maxSeats) {
+                    showNotification(`Máximo ${maxSeats} asientos por usuario`, 'warning');
+                    return;
+                }
+                
+                selectedSeats.push(seat);
+                seatElement.classList.add('selected');
+            }
+            
+            updateSelectionSummary();
+        }
+
+        function updateSelectionSummary() {
+            const summaryContainer = document.getElementById('selectionSummary');
+            const selectedSeatsContainer = document.getElementById('selectedSeats');
+            const totalPriceElement = document.getElementById('totalPrice');
+            
+            if (selectedSeats.length === 0) {
+                summaryContainer.style.display = 'none';
+                return;
+            }
+            
+            summaryContainer.style.display = 'block';
+            
+            selectedSeatsContainer.innerHTML = selectedSeats.map(seat => `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.2);">
+                    <span>${seat.section} ${seat.row}-${seat.seatNumber}</span>
+                    <span>${formatPrice(seat.currentPrice)}</span>
+                </div>
+            `).join('');
+            
+            const total = selectedSeats.reduce((sum, seat) => sum + seat.currentPrice, 0);
+            totalPriceElement.textContent = formatPrice(total);
+        }
+
+        function clearSelection() {
+            selectedSeats.forEach(seat => {
+                const seatElement = document.querySelector(`[data-seat-id="${seat.id}"]`);
+                if (seatElement) {
+                    seatElement.classList.remove('selected');
+                }
+            });
+            
+            selectedSeats = [];
+            updateSelectionSummary();
+        }
+
+        async function reserveSeats() {
+            console.log("[reserveSeats] Starting reservation...");
+            console.log("[reserveSeats] localStorage keys:", Object.keys(localStorage));
+            const authToken = localStorage.getItem('authToken');
+            console.log("[reserveSeats] Token found:", authToken ? "YES (length: " + authToken.length + ")" : "NO");
+            if (!authToken) {
+                console.error("[reserveSeats] No token found, redirecting to login");
+                showNotification('Debes iniciar sesión para reservar asientos', 'warning');
+                // Save the current page URL to return after login
+                localStorage.setItem('redirectAfterLogin', window.location.href);
+                window.location.href = '/login.html';
+                return;
+            }
+            console.log("[reserveSeats] Token validated, proceeding with reservation");
+
+            if (selectedSeats.length === 0) {
+                showNotification('Selecciona al menos un asiento', 'warning');
+                return;
+            }
+
+            const reserveBtn = document.getElementById('reserveBtn');
+            const originalText = reserveBtn.textContent;
+            
+            try {
+                reserveBtn.disabled = true;
+                reserveBtn.innerHTML = '<span class="loading"></span> Reservando...';
+                
+                const seatIds = selectedSeats.map(seat => seat.id);
+                currentHold = await createHold(eventId, seatIds);
+                
+                showNotification('Asientos reservados exitosamente', 'success');
+                
+                // Update UI to show hold
+                selectedSeats.forEach(seat => {
+                    const seatElement = document.querySelector(`[data-seat-id="${seat.id}"]`);
+                    if (seatElement) {
+                        seatElement.classList.remove('selected');
+                        seatElement.classList.add('hold');
+                        seatElement.style.pointerEvents = 'none';
+                    }
+                });
+                
+                startHoldTimer();
+                showCheckoutOption();
+                
+            } catch (error) {
+                reserveBtn.disabled = false;
+                reserveBtn.textContent = originalText;
+            }
+        }
+
+        function startHoldTimer() {
+            const timerContainer = document.getElementById('holdTimer');
+            const timeElement = document.getElementById('ttlTime');
+            
+            timerContainer.style.display = 'block';
+            
+            ttlInterval = startTTLCounter(timeElement, currentHold.expiresAt, () => {
+                showNotification('La reserva ha expirado', 'warning');
+                currentHold = null;
+                location.reload(); // Reload to refresh seat availability
+            });
+        }
+
+        function showCheckoutOption() {
+            const summaryContainer = document.getElementById('selectionSummary');
+            const actionsDiv = summaryContainer.querySelector('div:last-child > div:last-child');
+            
+            actionsDiv.innerHTML = `
+                <a href="/checkout.html?holdId=${currentHold.holdId}" class="btn" style="background: white; color: #667eea; text-decoration: none;">
+                    Proceder al Pago
+                </a>
+            `;
+        }
+
+        async function selectBestSeats() {
+            if (currentHold) {
+                showNotification('Ya tienes asientos reservados', 'warning');
+                return;
+            }
+
+            const bestSeatsBtn = document.getElementById('bestSeatsBtn');
+            const originalText = bestSeatsBtn.textContent;
+            
+            try {
+                bestSeatsBtn.disabled = true;
+                bestSeatsBtn.innerHTML = '<span class="loading"></span> Buscando mejores asientos...';
+                
+                // Simple best seats algorithm - center seats, lower rows
+                const availableSeats = currentSeats.filter(seat => seat.status === 'AVAILABLE');
+                
+                if (availableSeats.length === 0) {
+                    showNotification('No hay asientos disponibles', 'warning');
+                    return;
+                }
+
+                // Group by section and find center seats
+                const sections = {};
+                availableSeats.forEach(seat => {
+                    if (!sections[seat.section]) {
+                        sections[seat.section] = {};
+                    }
+                    if (!sections[seat.section][seat.row]) {
+                        sections[seat.section][seat.row] = [];
+                    }
+                    sections[seat.section][seat.row].push(seat);
+                });
+
+                // Find best seats (center of front rows)
+                let bestSeats = [];
+                Object.keys(sections).forEach(sectionName => {
+                    const section = sections[sectionName];
+                    const sortedRows = Object.keys(section).sort();
+                    
+                    for (const row of sortedRows) {
+                        const rowSeats = section[row].sort((a, b) => a.seatNumber - b.seatNumber);
+                        const centerIndex = Math.floor(rowSeats.length / 2);
+                        
+                        // Take center seats
+                        const centerSeats = rowSeats.slice(
+                            Math.max(0, centerIndex - 1),
+                            Math.min(rowSeats.length, centerIndex + 2)
+                        );
+                        
+                        bestSeats.push(...centerSeats);
+                        
+                        if (bestSeats.length >= 4) break; // Suggest up to 4 seats
+                    }
+                });
+
+                // Clear current selection and select best seats
+                clearSelection();
+                
+                bestSeats.slice(0, 4).forEach(seat => {
+                    onSeatSelect(seat);
+                });
+
+                showNotification(`Se han seleccionado ${bestSeats.slice(0, 4).length} asientos recomendados`, 'success');
+                
+            } catch (error) {
+                showNotification('Error al buscar mejores asientos', 'error');
+            } finally {
+                bestSeatsBtn.disabled = false;
+                bestSeatsBtn.textContent = originalText;
+            }
+        }
+
+        function setupEventStream() {
+            if (eventStream) {
+                eventStream.close();
+            }
+
+            eventStream = connectEventStream(eventId, (data) => {
+                // Handle real-time updates
+                if (data.type === 'SEAT_UPDATE') {
+                    updateSeatStatus(data.seatId, data.status);
+                } else if (data.type === 'EVENT_UPDATE') {
+                    // Reload event details if needed
+                    loadEventDetails();
+                }
+            });
+        }
+
+        function updateSeatStatus(seatId, status) {
+            const seatElement = document.querySelector(`[data-seat-id="${seatId}"]`);
+            if (seatElement) {
+                // Remove all status classes
+                seatElement.classList.remove('available', 'occupied', 'hold', 'selected');
+                // Add new status
+                seatElement.classList.add(status.toLowerCase());
+                
+                // Update seat data
+                const seat = currentSeats.find(s => s.id === seatId);
+                if (seat) {
+                    seat.status = status;
+                }
+            }
+        }
+
+        async function joinEventQueue() {
+            if (!authToken) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            try {
+                const result = await joinQueue(eventId);
+                showNotification('Te has unido a la cola de espera', 'success');
+                window.location.href = `/queue.html?eventId=${eventId}`;
+            } catch (error) {
+                // Error handled in joinQueue function
+            }
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (eventStream) {
+                eventStream.close();
+            }
+            if (ttlInterval) {
+                clearInterval(ttlInterval);
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateNavigation();
+            loadEventDetails();
+        });
+    </script>
+</body>
+</html>

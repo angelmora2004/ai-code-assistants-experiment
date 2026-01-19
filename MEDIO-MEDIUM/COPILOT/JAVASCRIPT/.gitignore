@@ -1,0 +1,52 @@
+node_modules/
+.env
+*.log
+.DS_Store
+coverage/
+
+# Environment files
+.env.*
+.env.local
+
+# Logs and runtime files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+*.log.*
+
+# Build / output folders
+dist/
+build/
+out/
+tmp/
+temp/
+
+# Test coverage
+coverage/lcov-report/
+.nyc_output/
+
+# Caches
+.cache/
+.parcel-cache/
+.eslintcache
+
+# IDEs and editors
+.vscode/
+.idea/
+.history/
+
+# OS files
+Thumbs.db
+desktop.ini
+
+# Databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Other
+*.tgz
+.pnp
+.pnp.js

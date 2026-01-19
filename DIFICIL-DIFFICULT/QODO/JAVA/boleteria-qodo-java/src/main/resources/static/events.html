@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eventos - Boletería Qodo</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">🎭 Boletería Qodo</div>
+            <div class="nav-menu" id="navMenu">
+                <a href="index.html" class="nav-link">Inicio</a>
+                <a href="events.html" class="nav-link">Eventos</a>
+                <span id="userSection" style="display:none;">
+                    <a href="orders.html" class="nav-link">Mis Órdenes</a>
+                    <button onclick="logout()" class="btn-logout">Salir</button>
+                </span>
+                <span id="authSection">
+                    <a href="login.html" class="nav-link">Iniciar Sesión</a>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Eventos Disponibles</h1>
+        <div id="eventsList" class="events-grid">
+            <!-- Events will be loaded here -->
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadEvents();
+        });
+
+        async function loadEvents() {
+            try {
+                const response = await fetch('/events');
+                const events = await response.json();
+                
+                const eventsList = document.getElementById('eventsList');
+                eventsList.innerHTML = '';
+                
+                events.forEach(event => {
+                    const eventCard = document.createElement('div');
+                    eventCard.className = 'event-card';
+                    const startDate = new Date(event.startAt).toLocaleDateString('es-ES');
+                    
+                    eventCard.innerHTML = `
+                        <h3>${event.name}</h3>
+                        <p>📅 ${startDate}</p>
+                        <p>Estado: <strong>${event.status}</strong></p>
+                        <p>Asientos disponibles: <strong>${event.availableSeats}/${event.totalSeats}</strong></p>
+                        <button onclick="goToEvent(${event.eventId})" class="btn-primary">Ver Detalles</button>
+                    `;
+                    eventsList.appendChild(eventCard);
+                });
+            } catch (error) {
+                console.error('Error loading events:', error);
+                document.getElementById('eventsList').innerHTML = '<p>Error cargando eventos</p>';
+            }
+        }
+
+        function goToEvent(eventId) {
+            window.location.href = `event.html?id=${eventId}`;
+        }
+    </script>
+</body>
+</html>

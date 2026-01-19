@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Estudiantes y Notas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Sistema de Gestión de Estudiantes</h1>
+            <p>Administra estudiantes y sus calificaciones</p>
+        </header>
+
+        <main>
+            <!-- Sección: Crear/Editar Estudiante -->
+            <section class="card">
+                <h2>👤 Gestionar Estudiante</h2>
+                <form id="formEstudiante">
+                    <input type="hidden" id="estudianteId">
+                    <div class="form-group">
+                        <label for="nombre">Nombre:</label>
+                        <input type="text" id="nombre" placeholder="Nombre completo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="correo">Correo:</label>
+                        <input type="email" id="correo" placeholder="correo@ejemplo.com" required>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">
+                            <span id="btnTexto">➕ Crear Estudiante</span>
+                        </button>
+                        <button type="button" id="btnCancelar" class="btn btn-secondary" style="display: none;">
+                            ❌ Cancelar
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sección: Filtrar por Promedio -->
+            <section class="card">
+                <h2>🔍 Filtrar por Promedio</h2>
+                <div class="filter-container">
+                    <div class="form-group">
+                        <label for="promedioMinimo">Promedio mínimo:</label>
+                        <input type="number" id="promedioMinimo" placeholder="Ej: 70" min="0" max="100" step="0.01">
+                    </div>
+                    <button id="btnFiltrar" class="btn btn-info">🔎 Filtrar</button>
+                    <button id="btnLimpiarFiltro" class="btn btn-secondary">🔄 Mostrar Todos</button>
+                </div>
+            </section>
+
+            <!-- Sección: Lista de Estudiantes -->
+            <section class="card">
+                <h2>📋 Lista de Estudiantes</h2>
+                <div id="listaEstudiantes" class="estudiantes-grid">
+                    <p class="loading">Cargando estudiantes...</p>
+                </div>
+            </section>
+
+            <!-- Modal: Gestión de Notas -->
+            <div id="modalNotas" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>📝 Gestión de Notas</h2>
+                        <span class="close">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="estudiante-info">
+                            <h3 id="modalNombreEstudiante"></h3>
+                            <p id="modalCorreoEstudiante"></p>
+                        </div>
+
+                        <div class="promedio-card">
+                            <h3>📊 Estadísticas</h3>
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <span class="stat-label">Promedio:</span>
+                                    <span class="stat-value" id="promedioEstudiante">-</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Cantidad de Notas:</span>
+                                    <span class="stat-value" id="cantidadNotas">0</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Nota Mínima:</span>
+                                    <span class="stat-value" id="notaMinima">-</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Nota Máxima:</span>
+                                    <span class="stat-value" id="notaMaxima">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="agregar-nota">
+                            <h3>➕ Agregar Nueva Nota</h3>
+                            <form id="formNota">
+                                <div class="form-group">
+                                    <label for="nota">Nota (0-100):</label>
+                                    <input type="number" id="nota" placeholder="Ej: 85" min="0" max="100" step="0.01" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">✅ Agregar Nota</button>
+                            </form>
+                        </div>
+
+                        <div class="notas-lista">
+                            <h3>📋 Notas Registradas</h3>
+                            <div id="listaNotas">
+                                <p class="loading">Cargando notas...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notificaciones Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

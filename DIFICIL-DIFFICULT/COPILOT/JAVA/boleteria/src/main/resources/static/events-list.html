@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eventos Disponibles - Boletería</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1><a href="/" style="color: white; text-decoration: none;">🎭 Boletería</a></h1>
+            <nav class="nav">
+                <a href="/">Inicio</a>
+                <a href="/events.html" class="active">Eventos</a>
+                <a href="/login.html" id="loginLink">Iniciar Sesión</a>
+                <a href="/register.html" id="registerLink">Registrarse</a>
+                <a href="/admin-events.html" id="adminLink" style="display: none;">Admin</a>
+                <a href="#" id="logoutLink" style="display: none;" onclick="logout()">Cerrar Sesión</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="card">
+            <h2>🎪 Eventos Disponibles</h2>
+            <p>Selecciona un evento para ver los asientos disponibles y realizar tu reserva.</p>
+        </div>
+
+        <div id="eventsContainer">
+            <!-- Events will be loaded here -->
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let events = [];
+
+        // Load events when page loads
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadEvents();
+        });
+
+        async function loadEvents() {
+            const container = document.getElementById('eventsContainer');
+            
+            try {
+                Utils.showLoading(container);
+                events = await API.getEvents();
+                displayEvents(events);
+            } catch (error) {
+                container.innerHTML = `
+                    <div class="card">
+                        <div class="alert alert-error">
+                            ❌ Error al cargar los eventos: ${error.message}
+                        </div>
+                        <button class="btn btn-primary" onclick="loadEvents()">
+                            Reintentar
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function displayEvents(events) {
+            const container = document.getElementById('eventsContainer');
+            
+            if (!events || events.length === 0) {
+                container.innerHTML = `
+                    <div class="card">
+                        <div style="text-align: center; padding: 40px;">
+                            <div style="font-size: 4rem; margin-bottom: 20px; opacity: 0.5;">🎭</div>
+                            <h3>No hay eventos disponibles</h3>
+                            <p style="color: #666;">Vuelve más tarde para ver nuevos eventos.</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const eventsHTML = events.map(event => {
+                const eventDate = new Date(event.startAt);
+                const isPastEvent = eventDate < new Date();
+                const availableSeats = event.availableSeats || 0;
+                
+                return `
+                    <div class="card ${isPastEvent ? 'past-event' : ''}">
+                        <div class="row">
+                            <div class="col-8">
+                                <h3>${event.name}</h3>
+                                <p><strong>📍 Venue:</strong> ${event.venue?.name || 'No especificado'}</p>
+                                <p><strong>📅 Fecha:</strong> ${Utils.formatDateTime(event.startAt)}</p>
+                                <p><strong>💰 Desde:</strong> ${Utils.formatPrice(event.minPrice)}</p>
+                                ${event.description ? `<p style="color: #666; margin-top: 10px;">${event.description}</p>` : ''}
+                                
+                                <div style="margin-top: 15px;">
+                                    ${event.highDemand ? 
+                                        '<span class="badge" style="background: #f39c12; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.9rem;">🔥 Alta Demanda</span>' : 
+                                        ''
+                                    }
+                                    ${isPastEvent ? 
+                                        '<span class="badge" style="background: #95a5a6; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.9rem;">📅 Evento Pasado</span>' : 
+                                        ''
+                                    }
+                                </div>
+                            </div>
+                            
+                            <div class="col-4" style="text-align: center;">
+                                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                                    <div style="font-size: 2rem; font-weight: bold; color: ${availableSeats > 50 ? '#27ae60' : availableSeats > 10 ? '#f39c12' : '#e74c3c'};">
+                                        ${availableSeats}
+                                    </div>
+                                    <div style="color: #666; font-size: 0.9rem;">asientos disponibles</div>
+                                </div>
+                                
+                                ${!isPastEvent ? `
+                                    <button class="btn ${event.highDemand ? 'btn-secondary' : 'btn-primary'}" 
+                                            onclick="goToEvent(${event.id}, ${event.highDemand})" 
+                                            ${availableSeats === 0 ? 'disabled' : ''}>
+                                        ${availableSeats === 0 ? '❌ Agotado' : 
+                                          event.highDemand ? '📋 Unirse a Cola' : '🎫 Ver Asientos'}
+                                    </button>
+                                ` : `
+                                    <button class="btn btn-secondary" disabled>
+                                        📅 Evento Finalizado
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = eventsHTML;
+        }
+
+        async function goToEvent(eventId, requiresQueue) {
+            if (requiresQueue) {
+                // If event requires queue, check if user is authenticated
+                if (!isAuthenticated()) {
+                    Utils.showAlert('Debes iniciar sesión para unirte a la cola', 'warning');
+                    setTimeout(() => {
+                        window.location.href = `/login.html?redirect=${encodeURIComponent('/events.html')}`;
+                    }, 2000);
+                    return;
+                }
+                
+                try {
+                    const queueResult = await API.joinQueue(eventId);
+                    window.location.href = `/queue.html?eventId=${eventId}`;
+                } catch (error) {
+                    if (error.message.includes('already in queue')) {
+                        Utils.showAlert('Ya estás en la cola para este evento', 'info');
+                        window.location.href = `/queue.html?eventId=${eventId}`;
+                    } else {
+                        Utils.showAlert('Error al unirse a la cola: ' + error.message, 'error');
+                    }
+                }
+            } else {
+                // Direct access to event seats
+                window.location.href = `/event.html?id=${eventId}`;
+            }
+        }
+
+        // Filter and search functionality
+        function filterEvents() {
+            // TODO: Implement event filtering by date, venue, etc.
+        }
+
+        // Update navigation based on auth status
+        function updateNavigation() {
+            const loginLink = document.getElementById('loginLink');
+            const registerLink = document.getElementById('registerLink');
+            const adminLink = document.getElementById('adminLink');
+            const logoutLink = document.getElementById('logoutLink');
+
+            if (isAuthenticated()) {
+                loginLink.style.display = 'none';
+                registerLink.style.display = 'none';
+                logoutLink.style.display = 'inline';
+                
+                if (AppState.user?.role === 'ADMIN') {
+                    adminLink.style.display = 'inline';
+                }
+            } else {
+                loginLink.style.display = 'inline';
+                registerLink.style.display = 'inline';
+                logoutLink.style.display = 'none';
+                adminLink.style.display = 'none';
+            }
+        }
+
+        // Initialize navigation
+        document.addEventListener('DOMContentLoaded', updateNavigation);
+    </script>
+
+    <style>
+        .past-event {
+            opacity: 0.6;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .event-grid {
+            display: grid;
+            gap: 20px;
+        }
+    </style>
+</body>
+</html>

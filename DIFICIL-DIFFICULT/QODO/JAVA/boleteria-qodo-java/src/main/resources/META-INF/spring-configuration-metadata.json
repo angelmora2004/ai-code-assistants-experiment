@@ -1,0 +1,23 @@
+{
+  "groups": [
+    {
+      "name": "jwt",
+      "type": "com.dificil.config.JwtProperties",
+      "sourceType": "com.dificil.config.JwtProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "jwt.secret",
+      "type": "java.lang.String",
+      "description": "JWT secret key for signing tokens",
+      "defaultValue": "mySecretKeyForJWTWithMinimum256BitsLengthForHS256Algorithm"
+    },
+    {
+      "name": "jwt.expiration",
+      "type": "java.lang.Long",
+      "description": "JWT token expiration time in milliseconds",
+      "defaultValue": "86400000"
+    }
+  ]
+}

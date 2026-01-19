@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Venues - Admin</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo">🎫 Boletería Admin</a>
+            <ul class="nav-links">
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/events.html">Eventos</a></li>
+                <li><a href="/admin/venues.html" style="font-weight: bold;">Venues</a></li>
+                <li><a href="/admin/events.html">Eventos Admin</a></li>
+                <li><a href="#" id="logoutLink">Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="page-header">
+            <div class="card" style="text-align: center; margin: 2rem 0;">
+                <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #333;">
+                    Gestión de Venues
+                </h1>
+                <p style="color: #666; font-size: 1.1rem;">
+                    Administra los espacios donde se realizan los eventos
+                </p>
+            </div>
+        </section>
+
+        <section class="actions">
+            <div class="card" style="margin-bottom: 2rem;">
+                <button class="btn btn-primary" onclick="showCreateVenueForm()">
+                    ➕ Crear Nuevo Venue
+                </button>
+            </div>
+        </section>
+
+        <!-- Create/Edit Venue Form -->
+        <section id="venueFormSection" style="display: none;">
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <h2 id="formTitle">Crear Venue</h2>
+                </div>
+                <form id="venueForm">
+                    <div class="form-group">
+                        <label for="venueName">Nombre del Venue *</label>
+                        <input type="text" id="venueName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="venueAddress">Dirección</label>
+                        <textarea id="venueAddress" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="venueCapacity">Capacidad Total *</label>
+                        <input type="number" id="venueCapacity" required min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Layout de Asientos (JSON)</label>
+                        <textarea id="venueLayout" rows="10" placeholder='{"sections": [{"name": "A", "rows": 10, "seatsPerRow": 20}]}'></textarea>
+                        <small style="color: #666;">Deja vacío para configurar manualmente después</small>
+                    </div>
+
+                    <div class="form-group" style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideVenueForm()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Venues List -->
+        <section id="venuesLoading">
+            <div class="card" style="text-align: center; padding: 3rem;">
+                <div class="loading" style="width: 40px; height: 40px; margin: 0 auto 1rem;"></div>
+                <p>Cargando venues...</p>
+            </div>
+        </section>
+
+        <section id="venuesList" style="display: none;">
+            <div id="venuesGrid"></div>
+        </section>
+
+        <section id="noVenues" style="display: none;">
+            <div class="card" style="text-align: center; padding: 3rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🏛️</div>
+                <h2 style="color: #666; margin-bottom: 1rem;">No hay venues registrados</h2>
+                <p style="color: #999;">
+                    Crea tu primer venue para comenzar a gestionar eventos.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/main.js"></script>
+    <script>
+        let currentVenueId = null;
+
+        // Check admin auth
+        if (!AppState.token) {
+            window.location.href = '/login.html';
+        }
+
+        API.request('/auth/me').then(user => {
+            if (user.role !== 'ADMIN') {
+                Utils.showAlert('Acceso denegado. Solo administradores.', 'error');
+                setTimeout(() => window.location.href = '/', 2000);
+            }
+        }).catch(() => {
+            window.location.href = '/login.html';
+        });
+
+        async function loadVenues() {
+            try {
+                document.getElementById('venuesLoading').style.display = 'block';
+                document.getElementById('venuesList').style.display = 'none';
+                
+                const venues = await API.request('/admin/api/venues');
+                
+                document.getElementById('venuesLoading').style.display = 'none';
+                
+                if (venues.length === 0) {
+                    document.getElementById('noVenues').style.display = 'block';
+                } else {
+                    displayVenues(venues);
+                }
+            } catch (error) {
+                document.getElementById('venuesLoading').style.display = 'none';
+                Utils.showAlert('Error al cargar venues: ' + error.message, 'error');
+            }
+        }
+
+        function displayVenues(venues) {
+            const grid = document.getElementById('venuesGrid');
+            grid.innerHTML = '';
+
+            venues.forEach(venue => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.marginBottom = '1rem';
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${venue.name}</h3>
+                    </div>
+                    <div style="color: #666; margin-bottom: 1rem;">
+                        <p><strong>📍 Dirección:</strong> ${venue.address || 'No especificada'}</p>
+                        <p><strong>👥 Capacidad:</strong> ${venue.totalCapacity} personas</p>
+                        <p><strong>🪑 Asientos:</strong> ${venue.seats?.length || 0} asientos configurados</p>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-secondary" onclick="editVenue(${venue.id})">Editar</button>
+                        <button class="btn" style="background: #ff4757; color: white;" onclick="deleteVenue(${venue.id}, '${venue.name}')">Eliminar</button>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+
+            document.getElementById('venuesList').style.display = 'block';
+            document.getElementById('noVenues').style.display = 'none';
+        }
+
+        function showCreateVenueForm() {
+            currentVenueId = null;
+            document.getElementById('formTitle').textContent = 'Crear Nuevo Venue';
+            document.getElementById('venueForm').reset();
+            document.getElementById('venueFormSection').style.display = 'block';
+            window.scrollTo({ top: document.getElementById('venueFormSection').offsetTop - 100, behavior: 'smooth' });
+        }
+
+        function hideVenueForm() {
+            document.getElementById('venueFormSection').style.display = 'none';
+            document.getElementById('venueForm').reset();
+            currentVenueId = null;
+        }
+
+        async function editVenue(venueId) {
+            try {
+                const venue = await API.request(`/admin/api/venues/${venueId}`);
+                currentVenueId = venueId;
+                
+                document.getElementById('formTitle').textContent = 'Editar Venue';
+                document.getElementById('venueName').value = venue.name;
+                document.getElementById('venueAddress').value = venue.address || '';
+                document.getElementById('venueCapacity').value = venue.totalCapacity;
+                document.getElementById('venueLayout').value = venue.layoutJson || '';
+                
+                document.getElementById('venueFormSection').style.display = 'block';
+                window.scrollTo({ top: document.getElementById('venueFormSection').offsetTop - 100, behavior: 'smooth' });
+            } catch (error) {
+                Utils.showAlert('Error al cargar venue: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteVenue(venueId, venueName) {
+            if (!confirm(`¿Estás seguro de eliminar el venue "${venueName}"?`)) {
+                return;
+            }
+
+            try {
+                await API.request(`/admin/api/venues/${venueId}`, { method: 'DELETE' });
+                Utils.showAlert('Venue eliminado exitosamente', 'success');
+                loadVenues();
+            } catch (error) {
+                Utils.showAlert('Error al eliminar venue: ' + error.message, 'error');
+            }
+        }
+
+        document.getElementById('venueForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const venueData = {
+                name: document.getElementById('venueName').value.trim(),
+                address: document.getElementById('venueAddress').value.trim(),
+                totalCapacity: parseInt(document.getElementById('venueCapacity').value)
+            };
+
+            const layoutText = document.getElementById('venueLayout').value.trim();
+            let layout = null;
+            
+            if (layoutText) {
+                try {
+                    layout = JSON.parse(layoutText);
+                } catch (error) {
+                    Utils.showAlert('Error en el formato JSON del layout', 'error');
+                    return;
+                }
+            }
+
+            const requestBody = {
+                venue: venueData,
+                layout: layout
+            };
+
+            try {
+                if (currentVenueId) {
+                    await API.request(`/admin/api/venues/${currentVenueId}`, {
+                        method: 'PUT',
+                        body: JSON.stringify(requestBody)
+                    });
+                    Utils.showAlert('Venue actualizado exitosamente', 'success');
+                } else {
+                    await API.request('/admin/api/venues', {
+                        method: 'POST',
+                        body: JSON.stringify(requestBody)
+                    });
+                    Utils.showAlert('Venue creado exitosamente', 'success');
+                }
+                
+                hideVenueForm();
+                loadVenues();
+            } catch (error) {
+                Utils.showAlert('Error: ' + error.message, 'error');
+            }
+        });
+
+        // Logout
+        document.getElementById('logoutLink').onclick = (e) => {
+            e.preventDefault();
+            API.logout();
+            window.location.href = '/';
+        };
+
+        // Check admin access
+        async function checkAdminAccess() {
+            if (!AppState.token) {
+                Utils.showAlert('Debes iniciar sesión como administrador', 'error');
+                setTimeout(() => window.location.href = '/login.html', 1500);
+                return false;
+            }
+
+            try {
+                const user = await API.request('/auth/me');
+                if (user.role !== 'ADMIN') {
+                    Utils.showAlert('No tienes permisos de administrador', 'error');
+                    setTimeout(() => window.location.href = '/events.html', 1500);
+                    return false;
+                }
+                AppState.user = user;
+                return true;
+            } catch (error) {
+                Utils.showAlert('Error de autenticación', 'error');
+                setTimeout(() => window.location.href = '/login.html', 1500);
+                return false;
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (await checkAdminAccess()) {
+                loadVenues();
+            }
+        });
+    </script>
+</body>
+</html>

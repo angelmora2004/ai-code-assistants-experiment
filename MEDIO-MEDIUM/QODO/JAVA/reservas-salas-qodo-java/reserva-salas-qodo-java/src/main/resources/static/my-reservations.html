@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis Reservas</title>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+<header>
+  <h1>🏢 Sistema de Reservas de Salas</h1>
+  <nav>
+    <a href="/static/index.html">Inicio</a>
+    <a href="/static/rooms.html">Salas Disponibles</a>
+    <a href="/static/my-reservations.html">Mis Reservas</a>
+    <a href="/static/admin-rooms.html">Administración</a>
+    <a href="/static/login.html" id="nav-login">Login</a>
+    <a href="/static/register.html" id="nav-register">Registro</a>
+    <a href="#" id="nav-logout" style="display:none; color: #00d4ff; cursor: pointer;">Cerrar Sesión</a>
+  </nav>
+</header>
+
+<script>
+  function updateNavigation() {
+    const token = localStorage.getItem('token');
+    const loginLink = document.getElementById('nav-login');
+    const registerLink = document.getElementById('nav-register');
+    const logoutLink = document.getElementById('nav-logout');
+    
+    if (token) {
+      if (loginLink) loginLink.style.display = 'none';
+      if (registerLink) registerLink.style.display = 'none';
+      if (logoutLink) logoutLink.style.display = 'inline';
+      
+      if (logoutLink) {
+        logoutLink.onclick = (e) => {
+          e.preventDefault();
+          localStorage.removeItem('token');
+          updateNavigation();
+          window.location.href = '/static/index.html';
+        };
+      }
+    } else {
+      if (loginLink) loginLink.style.display = 'inline';
+      if (registerLink) registerLink.style.display = 'inline';
+      if (logoutLink) logoutLink.style.display = 'none';
+    }
+  }
+  
+  document.addEventListener('DOMContentLoaded', updateNavigation);
+  updateNavigation();
+</script>
+
+<main class="container">
+  <h2 style="color: #667eea; margin-bottom: 30px;">📋 Mis Reservas</h2>
+  
+  <div id="error" class="error" style="display: none;"></div>
+  <div id="success" class="success-message" style="display: none;"></div>
+  
+  <div id="loading" class="loading" style="display:none;">
+    <div class="spinner"></div>
+    <p>Cargando reservas...</p>
+  </div>
+  
+  <div id="list"></div>
+  
+  <div id="empty" style="display:none; text-align: center; padding: 40px; background: white; border-radius: 8px;">
+    <p style="font-size: 18px; color: #999; margin: 0;">No tienes reservas aún</p>
+    <a href="/static/rooms.html" style="color: #667eea; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 15px;">Crear una nueva reserva →</a>
+  </div>
+</main>
+
+<footer>
+  <p>&copy; 2026 Sistema de Reservas de Salas. Todos los derechos reservados.</p>
+</footer>
+
+<script>
+  const listDiv = document.getElementById('list');
+  const errorDiv = document.getElementById('error');
+  const successDiv = document.getElementById('success');
+  const emptyDiv = document.getElementById('empty');
+  const loadingDiv = document.getElementById('loading');
+
+  async function load() {
+    loadingDiv.style.display = 'block';
+    errorDiv.style.display = 'none';
+    successDiv.style.display = 'none';
+    listDiv.innerHTML = '';
+    emptyDiv.style.display = 'none';
+    
+    const token = localStorage.getItem('token');
+    if (!token) {
+      loadingDiv.style.display = 'none';
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = '❌ Debes iniciar sesión para ver tus reservas';
+      return;
+    }
+    
+    try {
+      const res = await fetch('/my/reservations', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      
+      if (!res.ok) throw new Error('Error al cargar las reservas');
+      
+      const data = await res.json();
+      loadingDiv.style.display = 'none';
+      
+      if (!data.content || data.content.length === 0) {
+        emptyDiv.style.display = 'block';
+        return;
+      }
+      
+      const html = data.content.map(r => {
+        const startDate = new Date(r.start);
+        const endDate = new Date(r.end);
+        const statusBadge = r.status === 'CONFIRMED' 
+          ? '<span class="badge success">✓ Confirmada</span>'
+          : r.status === 'PENDING'
+          ? '<span class="badge warning">⏳ Pendiente</span>'
+          : '<span class="badge danger">✗ Cancelada</span>';
+        
+        const duration = Math.floor((endDate - startDate) / 60000);
+        const hours = Math.floor(duration / 60);
+        const minutes = duration % 60;
+        const durationStr = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+        
+        return `
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+              <h3 style="margin: 0;">Reserva ID: ${r.id}</h3>
+              ${statusBadge}
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+              <div>
+                <p style="margin: 5px 0;"><strong>🏢 Sala:</strong> ${r.roomId}</p>
+                <p style="margin: 5px 0;"><strong>⏱️ Duración:</strong> ${durationStr}</p>
+              </div>
+              <div>
+                <p style="margin: 5px 0;"><strong>📅 Inicio:</strong> ${startDate.toLocaleString('es-ES')}</p>
+                <p style="margin: 5px 0;"><strong>📅 Fin:</strong> ${endDate.toLocaleString('es-ES')}</p>
+              </div>
+            </div>
+            ${r.status !== 'CANCELLED' ? `<button class="danger cancel-btn" data-id="${r.id}" style="width: 100%;">❌ Cancelar Reserva</button>` : ''}
+          </div>
+        `;
+      }).join('');
+      
+      listDiv.innerHTML = html;
+      
+      listDiv.querySelectorAll('.cancel-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('¿Estás seguro de que deseas cancelar esta reserva?')) return;
+          
+          try {
+            const res = await fetch(`/reservations/${btn.dataset.id}/cancel`, {
+              method: 'PATCH',
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+            
+            const data = await res.json();
+            
+            if (!res.ok) throw new Error(data.message || 'Error al cancelar');
+            
+            successDiv.style.display = 'block';
+            successDiv.textContent = '✓ Reserva cancelada exitosamente';
+            setTimeout(() => load(), 1000);
+          } catch (err) {
+            errorDiv.style.display = 'block';
+            errorDiv.textContent = '❌ ' + err.message;
+          }
+        });
+      });
+    } catch (err) {
+      loadingDiv.style.display = 'none';
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = '❌ ' + err.message;
+    }
+  }
+  
+  load();
+</script>
+</body>
+</html>

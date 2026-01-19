@@ -1,0 +1,6 @@
+projectKey=ticketing-system-tabnine-js
+serverUrl=http://localhost:9000
+serverVersion=25.9.0.112764
+dashboardUrl=http://localhost:9000/dashboard?id=ticketing-system-tabnine-js
+ceTaskId=fcb004ba-996c-4ba9-9b40-5f1184b692c6
+ceTaskUrl=http://localhost:9000/api/ce/task?id=fcb004ba-996c-4ba9-9b40-5f1184b692c6

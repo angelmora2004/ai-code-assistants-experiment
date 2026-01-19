@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boletería - Sistema de Reservas</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo">🎫 Boletería</a>
+            <ul class="nav-links">
+                <li><a href="/events.html">Eventos</a></li>
+                <li><a href="/login.html" id="loginLink">Iniciar Sesión</a></li>
+                <li><a href="/register.html" id="registerLink">Registrarse</a></li>
+                <li><a href="/admin/venues.html" id="adminLink" style="display: none;">Admin</a></li>
+                <li><a href="#" id="logoutLink" style="display: none;">Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="card" style="text-align: center; margin: 3rem 0;">
+                <h1 style="font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    Bienvenido a Boletería
+                </h1>
+                <p style="font-size: 1.3rem; color: #666; margin-bottom: 2rem;">
+                    El sistema más avanzado para reserva de entradas con selección de asientos en tiempo real
+                </p>
+                <div style="display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;">
+                    <a href="/events.html" class="btn btn-primary" style="font-size: 1.2rem;">
+                        Ver Eventos Disponibles
+                    </a>
+                    <a href="/register.html" class="btn btn-secondary" style="font-size: 1.2rem;">
+                        Crear Cuenta
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <h2 style="text-align: center; font-size: 2.5rem; margin: 3rem 0 2rem; color: #333;">
+                Características Principales
+            </h2>
+            
+            <div class="event-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">🎪</div>
+                        <h3 class="card-title" style="text-align: center;">Selección de Asientos</h3>
+                    </div>
+                    <p style="text-align: center; color: #666; line-height: 1.6;">
+                        Visualiza el mapa interactivo del venue y selecciona tus asientos favoritos en tiempo real.
+                    </p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">⏰</div>
+                        <h3 class="card-title" style="text-align: center;">Reservas con TTL</h3>
+                    </div>
+                    <p style="text-align: center; color: #666; line-height: 1.6;">
+                        Tus asientos quedan reservados por 15 minutos mientras completas tu compra.
+                    </p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">🔒</div>
+                        <h3 class="card-title" style="text-align: center;">Transacciones Seguras</h3>
+                    </div>
+                    <p style="text-align: center; color: #666; line-height: 1.6;">
+                        Sistema de pagos seguro con validación de idempotencia y manejo de concurrencia.
+                    </p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">📊</div>
+                        <h3 class="card-title" style="text-align: center;">Cola de Espera</h3>
+                    </div>
+                    <p style="text-align: center; color: #666; line-height: 1.6;">
+                        Para eventos de alta demanda, únete a la cola y recibe notificaciones de tu turno.
+                    </p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">📱</div>
+                        <h3 class="card-title" style="text-align: center;">Tiempo Real</h3>
+                    </div>
+                    <p style="text-align: center; color: #666; line-height: 1.6;">
+                        Actualizaciones instantáneas del estado de asientos y órdenes mediante Server-Sent Events.
+                    </p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">🎯</div>
+                        <h3 class="card-title" style="text-align: center;">Mejores Asientos</h3>
+                    </div>
+                    <p style="text-align: center; color: #666; line-height: 1.6;">
+                        Algoritmo inteligente que te sugiere los mejores asientos disponibles según tus preferencias.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta">
+            <div class="card" style="text-align: center; margin: 3rem 0; background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">¿Listo para comenzar?</h2>
+                <p style="font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9;">
+                    Únete a miles de usuarios que ya disfrutan de la mejor experiencia de compra de entradas
+                </p>
+                <div style="display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;">
+                    <a href="/register.html" class="btn btn-secondary" style="background: white; color: #667eea; font-size: 1.1rem;">
+                        Crear Cuenta Gratuita
+                    </a>
+                    <a href="/events.html" class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 2px solid white; font-size: 1.1rem;">
+                        Explorar Eventos
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="background: rgba(255, 255, 255, 0.95); margin-top: 4rem; padding: 3rem 0; text-align: center; color: #666;">
+        <div class="container">
+            <p>&copy; 2024 Boletería. Sistema de reservas desarrollado con Spring Boot, PostgreSQL y tecnologías web modernas.</p>
+            <p style="margin-top: 1rem;">
+                <strong>Características:</strong> JWT Authentication • Server-Sent Events • Concurrency Control • TTL Management
+            </p>
+        </div>
+    </footer>
+
+    <script src="/js/main.js"></script>
+    <script>
+        // Initialize navigation on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+    </script>
+</body>
+</html>

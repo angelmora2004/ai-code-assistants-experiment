@@ -1,0 +1,71 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# IntelliJ
+*.iws
+*.ipr
+/out/
+
+# NetBeans
+nbproject/
+
+# Environment
+.env
+*.env
+
+# Logs
+*.log
+
+# Compiled
+*.class
+
+# Build outputs & reports
+build/
+tmp/
+generated-sources/
+generated-test-sources/
+surefire-reports/
+failsafe-reports/
+jacoco.exec
+coverage/
+
+# Java artifacts
+*.jar
+*.war
+*.ear
+*.nar
+
+# OS / Misc
+Thumbs.db
+desktop.ini
+.cache/
+.idea_modules/
+
+# Keystores, credentials
+*.keystore
+*.jks
+

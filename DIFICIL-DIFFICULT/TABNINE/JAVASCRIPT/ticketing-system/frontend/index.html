@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Venta de Entradas</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="container">
+                <div class="navbar-brand">
+                    <h1>🎫 TicketSystem</h1>
+                </div>
+                <div class="navbar-menu" id="navbarMenu">
+                    <a href="#events" class="nav-link active">Eventos</a>
+                    <a href="#my-orders" class="nav-link" id="myOrdersLink" style="display: none;">Mis Órdenes</a>
+                    <a href="#admin" class="nav-link" id="adminLink" style="display: none;">Administración</a>
+                    <div class="nav-auth" id="navAuth">
+                        <button class="btn btn-outline" id="loginBtn">Iniciar Sesión</button>
+                        <button class="btn btn-primary" id="registerBtn">Registrarse</button>
+                    </div>
+                    <div class="nav-user" id="navUser" style="display: none;">
+                        <span class="user-name" id="userName"></span>
+                        <button class="btn btn-outline" id="logoutBtn">Cerrar Sesión</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Loading Spinner -->
+                <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Cargando...</p>
+                </div>
+
+                <!-- Events View -->
+                <div id="eventsView" class="view active">
+                    <h2>Eventos Disponibles</h2>
+                    <div id="eventsList" class="events-grid"></div>
+                </div>
+
+                <!-- Event Detail View -->
+                <div id="eventDetailView" class="view">
+                    <button class="btn btn-back" id="backToEvents">← Volver a Eventos</button>
+                    <div id="eventDetail"></div>
+                </div>
+
+                <!-- Queue View -->
+                <div id="queueView" class="view">
+                    <div class="queue-container">
+                        <h2>Cola Virtual</h2>
+                        <div id="queueStatus"></div>
+                    </div>
+                </div>
+
+                <!-- Seat Selection View -->
+                <div id="seatSelectionView" class="view">
+                    <button class="btn btn-back" id="backToEventDetail">← Volver</button>
+                    <div class="seat-selection-container">
+                        <div class="seat-map-section">
+                            <h3>Selecciona tus asientos</h3>
+                            <div id="seatMap" class="seat-map"></div>
+                        </div>
+                        <div class="selection-summary">
+                            <h3>Resumen de Selección</h3>
+                            <div id="selectedSeats"></div>
+                            <div class="timer" id="holdTimer" style="display: none;">
+                                <span class="timer-icon">⏱️</span>
+                                <span id="timerText">10:00</span>
+                            </div>
+                            <button class="btn btn-primary btn-block" id="confirmSelectionBtn" disabled>
+                                Confirmar Selección
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Confirmation View -->
+                <div id="orderConfirmationView" class="view">
+                    <div class="order-confirmation">
+                        <div id="orderDetails"></div>
+                    </div>
+                </div>
+
+                <!-- My Orders View -->
+                <div id="myOrdersView" class="view">
+                    <h2>Mis Órdenes</h2>
+                    <div id="ordersList"></div>
+                </div>
+
+                <!-- Admin View -->
+                <div id="adminView" class="view">
+                    <div class="admin-header">
+                        <h2>Panel de Administración</h2>
+                        <button class="btn btn-primary" id="newEventBtn">+ Nuevo Evento</button>
+                    </div>
+
+                    <!-- Event Form -->
+                    <div id="eventFormContainer" class="form-container" style="display: none;">
+                        <div class="form-card">
+                            <h3>Crear/Editar Evento</h3>
+                            <form id="eventForm">
+                                <div class="form-group">
+                                    <label for="eventName">Nombre del Evento</label>
+                                    <input type="text" id="eventName" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="eventStartAt">Fecha y Hora</label>
+                                    <input type="datetime-local" id="eventStartAt" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="eventVenueId">Sede</label>
+                                    <select id="eventVenueId" required>
+                                        <option value="">Selecciona una sede</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="eventTotalSeats">Total de Asientos</label>
+                                    <input type="number" id="eventTotalSeats" min="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>
+                                        <input type="checkbox" id="eventHighDemand">
+                                        Alta Demanda
+                                    </label>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">Guardar</button>
+                                    <button type="button" class="btn btn-outline" id="cancelFormBtn">Cancelar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Events List -->
+                    <div class="admin-content">
+                        <h3>Eventos</h3>
+                        <div id="adminEventsList"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modals -->
+        <!-- Login Modal -->
+        <div id="loginModal" class="modal">
+            <div class="modal-content">
+                <span class="close" data-modal="loginModal">&times;</span>
+                <h2>Iniciar Sesión</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Contraseña</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <div class="form-error" id="loginError"></div>
+                    <button type="submit" class="btn btn-primary btn-block">Iniciar Sesión</button>
+                </form>
+                <p class="modal-footer">
+                    ¿No tienes cuenta? <a href="#" id="switchToRegister">Regístrate aquí</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Register Modal -->
+        <div id="registerModal" class="modal">
+            <div class="modal-content">
+                <span class="close" data-modal="registerModal">&times;</span>
+                <h2>Registrarse</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="registerName">Nombre Completo</label>
+                        <input type="text" id="registerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Contraseña</label>
+                        <input type="password" id="registerPassword" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPasswordConfirm">Confirmar Contraseña</label>
+                        <input type="password" id="registerPasswordConfirm" required>
+                    </div>
+                    <div class="form-error" id="registerError"></div>
+                    <button type="submit" class="btn btn-primary btn-block">Registrarse</button>
+                </form>
+                <p class="modal-footer">
+                    ¿Ya tienes cuenta? <a href="#" id="switchToLogin">Inicia sesión aquí</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toastContainer" class="toast-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/config.js"></script>
+    <script src="/js/utils/api.js"></script>
+    <script src="/js/utils/storage.js"></script>
+    <script src="/js/utils/toast.js"></script>
+    <script src="/js/utils/sse.js"></script>
+    <script src="/js/services/auth.service.js"></script>
+    <script src="/js/services/venue.service.js"></script>
+    <script src="/js/services/event.service.js"></script>
+    <script src="/js/services/queue.service.js"></script>
+    <script src="/js/services/order.service.js"></script>
+    <script src="/js/components/auth.component.js"></script>
+    <script src="/js/components/events.component.js"></script>
+    <script src="/js/components/event-detail.component.js"></script>
+    <script src="/js/components/seat-selection.component.js"></script>
+    <script src="/js/components/queue.component.js"></script>
+    <script src="/js/components/order.component.js"></script>
+    <script src="/js/components/admin.component.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

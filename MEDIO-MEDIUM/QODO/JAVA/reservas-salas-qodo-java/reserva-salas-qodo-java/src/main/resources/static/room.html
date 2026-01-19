@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle de Sala</title>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+<header>
+  <h1>🏢 Sistema de Reservas de Salas</h1>
+  <nav>
+    <a href="/static/index.html">Inicio</a>
+    <a href="/static/rooms.html">Salas Disponibles</a>
+    <a href="/static/my-reservations.html">Mis Reservas</a>
+    <a href="/static/admin-rooms.html">Administración</a>
+    <a href="/static/login.html" id="nav-login">Login</a>
+    <a href="/static/register.html" id="nav-register">Registro</a>
+    <a href="#" id="nav-logout" style="display:none; color: #00d4ff; cursor: pointer;">Cerrar Sesión</a>
+  </nav>
+</header>
+
+<script>
+  function updateNavigation() {
+    const token = localStorage.getItem('token');
+    const loginLink = document.getElementById('nav-login');
+    const registerLink = document.getElementById('nav-register');
+    const logoutLink = document.getElementById('nav-logout');
+    
+    if (token) {
+      if (loginLink) loginLink.style.display = 'none';
+      if (registerLink) registerLink.style.display = 'none';
+      if (logoutLink) logoutLink.style.display = 'inline';
+      
+      if (logoutLink) {
+        logoutLink.onclick = (e) => {
+          e.preventDefault();
+          localStorage.removeItem('token');
+          updateNavigation();
+          window.location.href = '/static/index.html';
+        };
+      }
+    } else {
+      if (loginLink) loginLink.style.display = 'inline';
+      if (registerLink) registerLink.style.display = 'inline';
+      if (logoutLink) logoutLink.style.display = 'none';
+    }
+  }
+  
+  document.addEventListener('DOMContentLoaded', updateNavigation);
+  updateNavigation();
+</script>
+
+<main class="container">
+  <a href="/static/rooms.html" style="color: #667eea; text-decoration: none; font-weight: 600; margin-bottom: 20px; display: inline-block;">← Volver a Salas</a>
+  
+  <div id="room"></div>
+  
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 40px;">
+    <div>
+      <div class="form">
+        <h3>📅 Consultar Disponibilidad</h3>
+        <input type="date" id="date" />
+        <button id="check" style="width: 100%;">🔍 Consultar</button>
+      </div>
+      
+      <div id="availability" style="margin-top: 20px;"></div>
+    </div>
+    
+    <div>
+      <div class="form">
+        <h3>📝 Nueva Reserva</h3>
+        <div id="error" class="error" style="display: none;"></div>
+        <div id="success" class="success-message" style="display: none;"></div>
+        
+        <form id="form">
+          <label for="start" style="display: block; margin-bottom: 10px; font-weight: 600;">Fecha y Hora de Inicio</label>
+          <input type="datetime-local" id="start" required />
+          
+          <label for="end" style="display: block; margin-top: 15px; margin-bottom: 10px; font-weight: 600;">Fecha y Hora de Fin</label>
+          <input type="datetime-local" id="end" required />
+          
+          <button type="submit" style="width: 100%; margin-top: 20px;">✓ Reservar Sala</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>&copy; 2026 Sistema de Reservas de Salas. Todos los derechos reservados.</p>
+</footer>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  const roomEl = document.getElementById('room');
+  const availability = document.getElementById('availability');
+  const errorDiv = document.getElementById('error');
+  const successDiv = document.getElementById('success');
+
+  async function loadRoom() {
+    try {
+      const res = await fetch('/rooms/' + id);
+      const r = await res.json();
+      const resList = (r.resources || []).length > 0
+        ? (r.resources || []).map(res => `<span class="badge">${res}</span>`).join('')
+        : '<span style="color: #999;">Sin recursos especiales</span>';
+      
+      roomEl.innerHTML = `
+        <div class="card" style="border: 2px solid #667eea;">
+          <h2 style="margin-top: 0;">${r.name}</h2>
+          <p style="font-size: 16px; margin: 10px 0;"><strong>👥 Capacidad:</strong> ${r.capacity} personas</p>
+          <p style="font-size: 16px;"><strong>📦 Recursos:</strong></p>
+          <div style="margin-top: 10px;">${resList}</div>
+        </div>
+      `;
+    } catch (err) {
+      roomEl.innerHTML = '<div class="error">Error al cargar la sala</div>';
+    }
+  }
+
+  async function loadAvailability() {
+    const d = document.getElementById('date').value;
+    if (!d) return;
+    
+    try {
+      const res = await fetch(`/rooms/${id}/availability?date=${d}`);
+      const data = await res.json();
+      
+      const busyHTML = data.busy.length > 0
+        ? data.busy.map(b => {
+            const start = new Date(b.start).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'});
+            const end = new Date(b.end).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'});
+            return `<li>🔴 ${start} - ${end}</li>`;
+          }).join('')
+        : '<li style="color: #999;">La sala está completamente disponible</li>';
+      
+      const freeHTML = data.free.length > 0
+        ? data.free.map(f => {
+            const start = new Date(f.start).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'});
+            const end = new Date(f.end).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'});
+            return `<li>🟢 ${start} - ${end}</li>`;
+          }).join('')
+        : '<li style="color: #999;">Sin horarios disponibles</li>';
+      
+      availability.innerHTML = `
+        <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08);">
+          <h4 style="margin-top: 0; color: #667eea;">Horarios Ocupados:</h4>
+          <ul style="margin: 10px 0; padding-left: 20px;">${busyHTML}</ul>
+          
+          <h4 style="color: #667eea; margin-top: 20px;">Horarios Disponibles:</h4>
+          <ul style="margin: 10px 0; padding-left: 20px;">${freeHTML}</ul>
+        </div>
+      `;
+    } catch (err) {
+      availability.innerHTML = '<div class="error">Error al cargar disponibilidad</div>';
+    }
+  }
+
+  document.getElementById('check').addEventListener('click', loadAvailability);
+
+  document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorDiv.style.display = 'none';
+    successDiv.style.display = 'none';
+    
+    const token = localStorage.getItem('token');
+    if (!token) {
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = '❌ Debes iniciar sesión para reservar';
+      return;
+    }
+    
+    const start = new Date(document.getElementById('start').value).toISOString();
+    const end = new Date(document.getElementById('end').value).toISOString();
+    
+    if (new Date(start) >= new Date(end)) {
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = '❌ La hora de inicio debe ser anterior a la de fin';
+      return;
+    }
+    
+    try {
+      const res = await fetch('/reservations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ roomId: Number(id), start, end })
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        throw new Error(data.message || 'Error al crear la reserva');
+      }
+      
+      successDiv.style.display = 'block';
+      successDiv.textContent = '✓ ¡Reserva creada exitosamente!';
+      document.getElementById('form').reset();
+      setTimeout(() => {
+        loadAvailability();
+        window.location.href = '/static/my-reservations.html';
+      }, 1500);
+    } catch (err) {
+      errorDiv.style.display = 'block';
+      errorDiv.textContent = '❌ ' + err.message;
+    }
+  });
+
+  document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+  loadRoom();
+  loadAvailability();
+</script>
+</body>
+</html>

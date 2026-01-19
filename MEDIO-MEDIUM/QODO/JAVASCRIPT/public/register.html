@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Registro</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+  <nav class="topbar"><a href="/">Inicio</a></nav>
+  <main>
+    <h1>Registro</h1>
+    <form id="f">
+      <label>Nombre<input id="name" required/></label>
+      <label>Email<input id="email" type="email" required/></label>
+      <label>Password<input id="password" type="password" required minlength="6"/></label>
+      <button class="btn" type="submit">Registrar</button>
+      <div id="msg" class="error"></div>
+    </form>
+  </main>
+  <script src="/js/api.js"></script>
+  <script>
+    const f = document.getElementById('f');
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+      try {
+        await api.register({ name, email, password });
+        location.href = '/rooms';
+      } catch (err) { msg.textContent = err.message; }
+    });
+  </script>
+</body>
+</html>

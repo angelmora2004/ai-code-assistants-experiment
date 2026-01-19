@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Admin Salas</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+  <nav class="topbar">
+    <a href="/">Inicio</a>
+    <a href="/rooms">Salas</a>
+  </nav>
+  <main>
+    <h1>Administrar salas</h1>
+    <div class="card">
+      <h3>Nueva sala</h3>
+      <form id="f">
+        <label>Nombre<input id="name" required/></label>
+        <label>Capacidad<input id="capacity" type="number" required min="1"/></label>
+        <label>Recursos (coma separada)<input id="resources"/></label>
+        <button class="btn" type="submit">Crear</button>
+        <div id="msg" class="error"></div>
+      </form>
+    </div>
+    <h2>Listado</h2>
+    <div id="list"></div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script>
+    async function load() {
+      const data = await api.listRooms();
+      const list = document.getElementById('list');
+      list.innerHTML='';
+      data.items.forEach(r => {
+        const d = document.createElement('div');
+        d.className='card';
+        d.innerHTML = `#${r.id} <input data-id="${r.id}" data-field="name" value="${r.name}"/> 
+          cap <input type="number" data-id="${r.id}" data-field="capacity" value="${r.capacity}"/> 
+          recursos <input data-id="${r.id}" data-field="resources" value="${r.resources.join(', ')}"/>
+          <button class=btn data-action="save" data-id="${r.id}">Guardar</button>
+          <button class="btn danger" data-action="del" data-id="${r.id}">Eliminar</button>`;
+        list.appendChild(d);
+      });
+      list.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
+        const id = b.getAttribute('data-id');
+        const action = b.getAttribute('data-action');
+        if (action === 'del') {
+          try { await api.deleteRoom(id); load(); } catch (e) { alert(e.message); }
+        } else {
+          const name = document.querySelector(`input[data-id="${id}"][data-field="name"]`).value;
+          const capacity = Number(document.querySelector(`input[data-id="${id}"][data-field="capacity"]`).value);
+          const resources = document.querySelector(`input[data-id="${id}"][data-field="resources"]`).value.split(',').map(s=>s.trim()).filter(Boolean);
+          try { await api.updateRoom(id, { name, capacity, resources }); alert('Guardado'); } catch (e) { alert(e.message); }
+        }
+      }));
+    }
+    document.getElementById('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const capacity = Number(document.getElementById('capacity').value);
+      const resources = document.getElementById('resources').value.split(',').map(s=>s.trim()).filter(Boolean);
+      const msg = document.getElementById('msg'); msg.textContent='';
+      try { await api.createRoom({ name, capacity, resources }); load(); } catch (e) { msg.textContent = e.message; }
+    });
+    load();
+  </script>
+</body>
+</html>

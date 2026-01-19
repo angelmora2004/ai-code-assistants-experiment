@@ -1,0 +1,75 @@
+# Maven build output
+/target/
+
+# Eclipse/IntelliJ/VSCode project files
+/.idea/
+*.iml
+*.ipr
+*.iws
+/.project
+/.classpath
+/.settings/
+/.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+*.tmp
+*.swp
+
+# Generated sources
+/generated-sources/
+/generated-test-sources/
+
+# Maven wrapper (keep wrapper jar in repo if you use it; ignore the downloaded wrapper files)
+.mvn/wrapper/
+
+# Build directories
+/out/
+/build/
+/dist/
+
+# Node (if any frontend tooling added later)
+node_modules/
+
+# Environment / secrets
+.env
+.env.*
+secrets.properties
+*.keystore
+
+# IDE workspace files
+*.sublime-workspace
+*.sublime-project
+
+# Ignore local application config containing secrets (uncomment if you keep secrets locally)
+# src/main/resources/application.properties
+
+# Ignore JAR produced by local builds
+/*.jar
+
+# Other
+*.class
+*.cache
+
+# Coverage
+coverage/
+coverage.*
+
+# Ensure Git keeps empty directories if needed
+!.gitkeep

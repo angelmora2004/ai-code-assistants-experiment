@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Salas</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+  <nav class="topbar">
+    <a href="/">Inicio</a>
+    <a href="/rooms">Salas</a>
+    <a href="/my-reservations">Mis reservas</a>
+  </nav>
+  <main>
+    <h1>Salas</h1>
+    <div class="card">
+      <div class="flex">
+        <input id="q" placeholder="Buscar nombre"/>
+        <input id="minCapacity" type="number" min="1" placeholder="Capacidad mínima"/>
+        <input id="resource" placeholder="Recurso (ej. TV)"/>
+        <button class="btn" id="search">Buscar</button>
+      </div>
+    </div>
+    <div id="list"></div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script>
+    async function load(params={}) {
+      const data = await api.listRooms(params);
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      data.items.forEach(r => {
+        const d = document.createElement('div');
+        d.className='card';
+        d.innerHTML = `<h3>${r.name}</h3>
+          <div>Capacidad: ${r.capacity}</div>
+          <div>Recursos: ${r.resources.join(', ')}</div>
+          <a class="btn" href="/room_detail.html?id=${r.id}">Ver detalle</a>`;
+        list.appendChild(d);
+      });
+    }
+    document.getElementById('search').addEventListener('click', () => {
+      const q = document.getElementById('q').value;
+      const minCapacity = document.getElementById('minCapacity').value;
+      const resource = document.getElementById('resource').value;
+      load({ q, minCapacity, resource });
+    });
+    load();
+  </script>
+</body>
+</html>

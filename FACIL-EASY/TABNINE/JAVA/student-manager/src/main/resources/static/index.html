@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Estudiantes</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Gestor de Estudiantes</h1>
+
+        <!-- Formulario para crear estudiante -->
+        <div class="form-container">
+            <h2>Crear Nuevo Estudiante</h2>
+            <form id="create-student-form">
+                <input type="text" id="name" placeholder="Nombre del estudiante" required>
+                <input type="email" id="email" placeholder="Correo electrónico" required>
+                <button type="submit">Crear Estudiante</button>
+            </form>
+        </div>
+
+        <!-- Filtro de estudiantes -->
+        <div class="filter-container">
+            <h2>Filtrar Estudiantes</h2>
+            <form id="filter-form">
+                <input type="number" id="average-filter" placeholder="Promedio mayor a..." step="0.1">
+                <button type="submit">Filtrar</button>
+                <button type="button" id="clear-filter">Limpiar Filtro</button>
+            </form>
+        </div>
+
+        <!-- Lista de estudiantes -->
+        <h2>Lista de Estudiantes</h2>
+        <div id="student-list">
+            <!-- Los estudiantes se cargarán aquí dinámicamente -->
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

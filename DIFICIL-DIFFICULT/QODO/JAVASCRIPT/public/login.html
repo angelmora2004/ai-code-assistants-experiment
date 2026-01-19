@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Iniciar Sesión</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>🎭 Sistema de Boletería</h1>
+    <nav>
+      <a href="/">← Volver</a>
+    </nav>
+  </header>
+  <main style="max-width: 400px; margin-top: 2rem;">
+    <div class="card">
+      <h2>🔐 Iniciar Sesión</h2>
+      <form id="f">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="tu@email.com" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <input id="password" name="password" type="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit">Entrar</button>
+        <p style="text-align: center; margin-top: 1rem;">¿No tienes cuenta? <a href="/register.html">Regístrate aquí</a></p>
+      </form>
+      <div id="msg"></div>
+    </div>
+  </main>
+  <script src="/js/header.js" defer></script>
+  <script src="/js/login.js" defer></script>
+</body>
+</html>

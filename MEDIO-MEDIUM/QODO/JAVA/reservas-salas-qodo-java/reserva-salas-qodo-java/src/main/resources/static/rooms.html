@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salas Disponibles</title>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+<header>
+  <h1>🏢 Sistema de Reservas de Salas</h1>
+  <nav>
+    <a href="/static/index.html">Inicio</a>
+    <a href="/static/rooms.html">Salas Disponibles</a>
+    <a href="/static/my-reservations.html">Mis Reservas</a>
+    <a href="/static/admin-rooms.html">Administración</a>
+    <a href="/static/login.html" id="nav-login">Login</a>
+    <a href="/static/register.html" id="nav-register">Registro</a>
+    <a href="#" id="nav-logout" style="display:none; color: #00d4ff; cursor: pointer;">Cerrar Sesión</a>
+  </nav>
+</header>
+
+<script>
+  function updateNavigation() {
+    const token = localStorage.getItem('token');
+    const loginLink = document.getElementById('nav-login');
+    const registerLink = document.getElementById('nav-register');
+    const logoutLink = document.getElementById('nav-logout');
+    
+    if (token) {
+      if (loginLink) loginLink.style.display = 'none';
+      if (registerLink) registerLink.style.display = 'none';
+      if (logoutLink) logoutLink.style.display = 'inline';
+      
+      if (logoutLink) {
+        logoutLink.onclick = (e) => {
+          e.preventDefault();
+          localStorage.removeItem('token');
+          updateNavigation();
+          window.location.href = '/static/index.html';
+        };
+      }
+    } else {
+      if (loginLink) loginLink.style.display = 'inline';
+      if (registerLink) registerLink.style.display = 'inline';
+      if (logoutLink) logoutLink.style.display = 'none';
+    }
+  }
+  
+  document.addEventListener('DOMContentLoaded', updateNavigation);
+  updateNavigation();
+</script>
+
+<main class="container">
+  <h2 style="color: #667eea; margin-bottom: 30px;">Salas Disponibles</h2>
+  
+  <div class="form">
+    <h3>Filtros de Búsqueda</h3>
+    <form id="filters">
+      <div class="form-row">
+        <input type="text" id="name" placeholder="Buscar por nombre de sala" />
+        <input type="number" id="minCapacity" placeholder="Capacidad mínima" min="0" />
+        <input type="text" id="resource" placeholder="Ej: proyector, pizarra" />
+      </div>
+      <button type="submit">🔍 Buscar Salas</button>
+    </form>
+  </div>
+
+  <div id="loading" class="loading" style="display:none;">
+    <div class="spinner"></div>
+    <p>Cargando salas...</p>
+  </div>
+
+  <div id="error" class="error" style="display:none;"></div>
+
+  <div id="list" class="grid"></div>
+
+  <div id="empty" style="display:none; text-align: center; padding: 40px;">
+    <p style="font-size: 18px; color: #999;">No se encontraron salas que coincidan con los criterios de búsqueda</p>
+  </div>
+</main>
+
+<footer>
+  <p>&copy; 2026 Sistema de Reservas de Salas. Todos los derechos reservados.</p>
+</footer>
+
+<script>
+  const list = document.getElementById('list');
+  const filters = document.getElementById('filters');
+  const loading = document.getElementById('loading');
+  const error = document.getElementById('error');
+  const empty = document.getElementById('empty');
+  
+  async function load(){
+    loading.style.display = 'block';
+    error.style.display = 'none';
+    list.innerHTML = '';
+    empty.style.display = 'none';
+    
+    try {
+      const params = new URLSearchParams();
+      for (const id of ['name','minCapacity','resource']){
+        const v = document.getElementById(id).value.trim();
+        if(v) params.append(id, v);
+      }
+      const res = await fetch('/rooms?'+params.toString());
+      if (!res.ok) throw new Error('Error al cargar salas');
+      
+      const data = await res.json();
+      loading.style.display = 'none';
+      
+      if (!data.content || data.content.length === 0) {
+        empty.style.display = 'block';
+        return;
+      }
+      
+      data.content.forEach(r => {
+        const el = document.createElement('div');
+        el.className = 'card';
+        const resources = (r.resources||[]).length > 0 
+          ? (r.resources||[]).map(res => `<span class="badge">${res}</span>`).join('')
+          : '<span style="color: #999;">Sin recursos especiales</span>';
+        
+        el.innerHTML = `
+          <h3>${r.name}</h3>
+          <div style="margin-bottom: 15px;">
+            <p style="margin: 5px 0;"><strong>👥 Capacidad:</strong> ${r.capacity} personas</p>
+            <p style="margin: 5px 0;"><strong>📦 Recursos:</strong></p>
+            <div style="margin-top: 8px;">${resources}</div>
+          </div>
+          <a href="/static/room.html?id=${r.id}" style="display: inline-block; margin-top: 10px;">Ver Detalle y Reservar →</a>
+        `;
+        list.appendChild(el);
+      });
+    } catch (e) {
+      loading.style.display = 'none';
+      error.style.display = 'block';
+      error.textContent = 'Error al cargar las salas: ' + e.message;
+    }
+  }
+  
+  filters.addEventListener('submit', (e)=>{ 
+    e.preventDefault(); 
+    load(); 
+  });
+  
+  load();
+</script>
+</body>
+</html>

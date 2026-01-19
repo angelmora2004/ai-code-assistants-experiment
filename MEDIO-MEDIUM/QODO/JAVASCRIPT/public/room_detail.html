@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Detalle Sala</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+  <nav class="topbar">
+    <a href="/rooms">Volver</a>
+    <button id="logout-btn" style="display:none;" class="btn">Cerrar sesión</button>
+  </nav>
+  <main>
+    <h1 id="title">Sala</h1>
+    <div class="card" id="info"></div>
+    <div class="card">
+      <label>Fecha <input id="date" type="date"/></label>
+      <button class="btn" id="loadAvailability">Ver disponibilidad</button>
+      <div id="availability"></div>
+    </div>
+    <div class="card">
+      <h3>Crear reserva</h3>
+      <form id="f">
+        <label>Inicio (formato: YYYY-MM-DD HH:mm)<input id="start" required placeholder="2026-01-13 14:30"/></label>
+        <label>Fin (formato: YYYY-MM-DD HH:mm)<input id="end" required placeholder="2026-01-13 15:30"/></label>
+        <button class="btn" type="submit">Reservar</button>
+        <div id="msg" class="error"></div>
+      </form>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script>
+    const url = new URL(location.href);
+    const id = url.searchParams.get('id');
+    async function load() {
+      const r = await api.getRoom(id);
+      document.getElementById('title').textContent = r.name;
+      document.getElementById('info').innerHTML = `Capacidad: ${r.capacity}<br/>Recursos: ${r.resources.join(', ')}`;
+    }
+    async function loadAvail() {
+      const date = document.getElementById('date').value;
+      if (!date) return;
+      const a = await api.roomAvailability(id, date);
+      const c = document.getElementById('availability');
+      c.innerHTML = '';
+      a.intervals.forEach(i => {
+        const d = document.createElement('div');
+        const startTime = new Date(i.start).toLocaleString('es-ES', {weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
+        const endTime = new Date(i.end).toLocaleString('es-ES', {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
+        d.textContent = `${i.free ? 'Libre' : 'Ocupado'}: ${startTime} - ${endTime}`;
+        c.appendChild(d);
+      });
+    }
+    function formatToISO(dateTimeStr) {
+      if (!dateTimeStr) return '';
+      const [date, time] = dateTimeStr.split(' ');
+      return `${date}T${time}:00Z`;
+    }
+    document.getElementById('loadAvailability').addEventListener('click', loadAvail);
+    document.getElementById('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const start = formatToISO(document.getElementById('start').value.trim());
+      const end = formatToISO(document.getElementById('end').value.trim());
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+      if (!start || !end) {
+        msg.textContent = 'Por favor completa ambas fechas';
+        return;
+      }
+      try {
+        await api.createReservation({ roomId: Number(id), start, end });
+        alert('Reserva creada');
+        document.getElementById('start').value = '';
+        document.getElementById('end').value = '';
+        loadAvail();
+      } catch (err) { msg.textContent = err.message; }
+    });
+    const logoutBtn = document.getElementById('logout-btn');
+    (async () => {
+      try {
+        const me = await api.me();
+        if (me && me.user) {
+          logoutBtn.style.display = 'inline-block';
+          logoutBtn.addEventListener('click', async () => {
+            await api.logout();
+            location.href = '/login';
+          });
+        }
+      } catch (e) {}
+    })();
+    load();
+  </script>
+</body>
+</html>

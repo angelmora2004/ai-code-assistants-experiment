@@ -1,0 +1,56 @@
+
+# Generated files
+target/
+test-classes/
+build/
+
+# Maven wrapper: keep the wrapper scripts and commit the wrapper jar; do not ignore .mvn/
+# (If you intentionally want to ignore the jar, remove the line below.)
+.mvn/wrapper/maven-wrapper.jar
+
+# Ignore build outputs inside modules but allow source-level build dirs when committed
+!**/src/main/**/target/
+!**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### IDEs and project files ###
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.springBeans
+.sts4-cache
+
+### Logs and temp files ###
+*.log
+logs/
+*.tmp
+*~
+*.swp
+
+### OS generated files ###
+.DS_Store
+Thumbs.db
+
+### Compiled / packaged files ###
+*.class
+*.jar
+*.war
+*.ear
+
+### Coverage and reports ###
+jacoco.exec
+coverage/
+test-reports/
+
+### Sonar / analysis ###
+sonar/
+.sonar/
+
+# Ignore other common artifacts
+*.keystore

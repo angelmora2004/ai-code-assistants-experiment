@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Boletería QODO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .navbar {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h1 {
+            font-size: 20px;
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            color: #2c3e50;
+        }
+
+        .btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #229954;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-secondary {
+            background: #3498db;
+        }
+
+        .btn-secondary:hover {
+            background: #2980b9;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .table thead {
+            background: #34495e;
+            color: white;
+        }
+
+        .table th, .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 4px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #2c3e50;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .form-actions button {
+            flex: 1;
+        }
+
+        .message {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .actions button {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🎭 Panel de Administración</h1>
+        <button class="logout-btn" onclick="logout()">Salir</button>
+    </div>
+
+    <div class="container">
+        <div id="message" class="message"></div>
+
+        <div class="header">
+            <h2>Gestión de Salas</h2>
+            <button class="btn" onclick="openCreateModal()">+ Nueva Sala</button>
+        </div>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Filas</th>
+                    <th>Columnas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="venuesTable">
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #999;">Cargando...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal para crear/editar sala -->
+    <div id="venueModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Nueva Sala</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+
+            <form id="venueForm">
+                <div class="form-group">
+                    <label for="name">Nombre de la Sala</label>
+                    <input type="text" id="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="rows">Número de Filas</label>
+                    <input type="number" id="rows" min="1" max="50" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="columns">Número de Columnas</label>
+                    <input type="number" id="columns" min="1" max="50" required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn">Guardar</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentVenueId = null;
+        const API_URL = 'http://localhost:8080';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadVenues();
+        });
+
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const role = localStorage.getItem('role');
+
+            if (!token || role !== 'ADMIN') {
+                alert('Acceso denegado. Solo administradores pueden acceder.');
+                window.location.href = 'index.html';
+            }
+        }
+
+        async function loadVenues() {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/venues`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const venues = await response.json();
+
+                const tableBody = document.getElementById('venuesTable');
+                tableBody.innerHTML = '';
+
+                if (!Array.isArray(venues) || venues.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #999;">No hay salas registradas</td></tr>';
+                    return;
+                }
+
+                venues.forEach(venue => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${venue.name}</td>
+                        <td>${venue.rows}</td>
+                        <td>${venue.columns}</td>
+                        <td>
+                            <div class="actions">
+                                <button class="btn btn-secondary" onclick="editVenue(${venue.venueId})">Editar</button>
+                                <button class="btn btn-danger" onclick="deleteVenue(${venue.venueId})">Eliminar</button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } catch (error) {
+                showMessage('Error al cargar salas: ' + error, 'error');
+            }
+        }
+
+        function openCreateModal() {
+            currentVenueId = null;
+            document.getElementById('modalTitle').textContent = 'Nueva Sala';
+            document.getElementById('venueForm').reset();
+            document.getElementById('venueModal').style.display = 'block';
+        }
+
+        async function editVenue(id) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/venues/${id}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const venue = await response.json();
+
+                currentVenueId = id;
+                document.getElementById('modalTitle').textContent = 'Editar Sala';
+                document.getElementById('name').value = venue.name || '';
+                document.getElementById('rows').value = venue.rows || '';
+                document.getElementById('columns').value = venue.columns || '';
+                document.getElementById('venueModal').style.display = 'block';
+            } catch (error) {
+                showMessage('Error al cargar sala: ' + error, 'error');
+            }
+        }
+
+        async function deleteVenue(id) {
+            if (!confirm('¿Estás seguro de que deseas eliminar esta sala?')) {
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_URL}/venues/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    showMessage('Sala eliminada correctamente', 'success');
+                    loadVenues();
+                } else {
+                    showMessage('Error al eliminar sala', 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error, 'error');
+            }
+        }
+
+        document.getElementById('venueForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const venueData = {
+                name: document.getElementById('name').value,
+                rows: parseInt(document.getElementById('rows').value),
+                columns: parseInt(document.getElementById('columns').value)
+            };
+
+            try {
+                const token = localStorage.getItem('token');
+                const method = currentVenueId ? 'PUT' : 'POST';
+                const url = currentVenueId ? `${API_URL}/venues/${currentVenueId}` : `${API_URL}/venues`;
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(venueData)
+                });
+
+                if (response.ok) {
+                    showMessage(currentVenueId ? 'Sala actualizada correctamente' : 'Sala creada correctamente', 'success');
+                    closeModal();
+                    loadVenues();
+                } else {
+                    const error = await response.json();
+                    showMessage('Error: ' + (error.message || 'Error desconocido'), 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error, 'error');
+            }
+        });
+
+        function closeModal() {
+            document.getElementById('venueModal').style.display = 'none';
+        }
+
+        function showMessage(msg, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = msg;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('role');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

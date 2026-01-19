@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salas - Sistema de Reservas</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/rooms.html" class="nav-brand">Sistema de Reservas</a>
+            <div class="nav-menu">
+                <a href="/rooms.html" class="nav-link">Salas</a>
+                <a href="/my-reservations.html" class="nav-link">Mis Reservas</a>
+                <a href="/admin/rooms.html" class="nav-link" id="adminLink" style="display: none;">Admin</a>
+                <span class="nav-user" id="navUser"></span>
+                <button class="btn btn-small" id="logoutBtn">Cerrar Sesión</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Salas Disponibles</h1>
+        
+        <div class="filters">
+            <input type="text" id="searchInput" placeholder="Buscar por nombre">
+            <input type="number" id="minCapacityInput" placeholder="Capacidad mínima" min="1">
+            <input type="text" id="resourceInput" placeholder="Filtrar por recurso">
+            <button class="btn btn-primary" id="filterBtn">Filtrar</button>
+            <button class="btn btn-secondary" id="clearBtn">Limpiar</button>
+        </div>
+
+        <div id="error" class="error"></div>
+        <div id="roomsList" class="rooms-grid"></div>
+        
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/rooms.js"></script>
+</body>
+</html>

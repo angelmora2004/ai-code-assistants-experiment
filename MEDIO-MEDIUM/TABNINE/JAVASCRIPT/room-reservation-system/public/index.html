@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Reservas de Salas</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>Sistema de Reservas</h1>
+            </div>
+            <div class="nav-menu" id="navMenu">
+                <a href="#" class="nav-link" data-page="rooms">Salas</a>
+                <a href="#" class="nav-link" data-page="reservations" id="navReservations" style="display: none;">Mis Reservas</a>
+                <a href="#" class="nav-link" data-page="admin" id="navAdmin" style="display: none;">Administración</a>
+                <a href="#" class="nav-link" id="navLogin" data-page="login">Iniciar Sesión</a>
+                <a href="#" class="nav-link" id="navLogout" style="display: none;">Cerrar Sesión</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Login Page -->
+        <div id="loginPage" class="page">
+            <div class="auth-container">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="login">Iniciar Sesión</button>
+                    <button class="auth-tab" data-tab="register">Registrarse</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" class="auth-form">
+                    <h2>Iniciar Sesión</h2>
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Contraseña</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+                    <div id="loginError" class="error-message"></div>
+                </form>
+
+                <!-- Register Form -->
+                <form id="registerForm" class="auth-form" style="display: none;">
+                    <h2>Registrarse</h2>
+                    <div class="form-group">
+                        <label for="registerName">Nombre</label>
+                        <input type="text" id="registerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Contraseña</label>
+                        <input type="password" id="registerPassword" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerRole">Rol</label>
+                        <select id="registerRole" required>
+                            <option value="USER">Usuario</option>
+                            <option value="ADMIN">Administrador</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Registrarse</button>
+                    <div id="registerError" class="error-message"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Rooms Page -->
+        <div id="roomsPage" class="page" style="display: none;">
+            <div class="page-header">
+                <h2>Salas Disponibles</h2>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <input type="text" id="searchRooms" placeholder="Buscar por nombre...">
+                <input type="number" id="minCapacity" placeholder="Capacidad mínima" min="1">
+                <input type="text" id="resourceFilter" placeholder="Recurso (ej: Projector)">
+                <button id="applyFilters" class="btn btn-secondary">Aplicar Filtros</button>
+                <button id="clearFilters" class="btn btn-secondary">Limpiar</button>
+            </div>
+
+            <!-- Rooms List -->
+            <div id="roomsList" class="rooms-grid"></div>
+
+            <!-- Pagination -->
+            <div id="roomsPagination" class="pagination"></div>
+        </div>
+
+        <!-- Room Detail Modal -->
+        <div id="roomDetailModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="roomDetailContent"></div>
+            </div>
+        </div>
+
+        <!-- Reservation Modal -->
+        <div id="reservationModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Nueva Reserva</h2>
+                <form id="reservationForm">
+                    <input type="hidden" id="reservationRoomId">
+                    <div class="form-group">
+                        <label for="reservationDate">Fecha</label>
+                        <input type="date" id="reservationDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reservationStartTime">Hora de Inicio</label>
+                        <input type="time" id="reservationStartTime" required min="08:00" max="18:00">
+                    </div>
+                    <div class="form-group">
+                        <label for="reservationEndTime">Hora de Fin</label>
+                        <input type="time" id="reservationEndTime" required min="08:00" max="18:00">
+                    </div>
+                    <div class="form-group">
+                        <label for="reservationPurpose">Propósito</label>
+                        <input type="text" id="reservationPurpose" placeholder="Ej: Reunión de equipo" required>
+                    </div>
+                    <div id="availabilityInfo" class="info-message"></div>
+                    <button type="submit" class="btn btn-primary">Reservar</button>
+                    <div id="reservationError" class="error-message"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- My Reservations Page -->
+        <div id="reservationsPage" class="page" style="display: none;">
+            <div class="page-header">
+                <h2>Mis Reservas</h2>
+            </div>
+            <div id="reservationsList"></div>
+            <div id="reservationsPagination" class="pagination"></div>
+        </div>
+
+        <!-- Admin Page -->
+        <div id="adminPage" class="page" style="display: none;">
+            <div class="page-header">
+                <h2>Administración de Salas</h2>
+                <button id="addRoomBtn" class="btn btn-primary">Agregar Sala</button>
+            </div>
+            <div id="adminRoomsList"></div>
+        </div>
+
+        <!-- Add/Edit Room Modal -->
+        <div id="roomFormModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2 id="roomFormTitle">Agregar Sala</h2>
+                <form id="roomForm">
+                    <input type="hidden" id="roomFormId">
+                    <div class="form-group">
+                        <label for="roomName">Nombre</label>
+                        <input type="text" id="roomName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="roomCapacity">Capacidad</label>
+                        <input type="number" id="roomCapacity" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="roomResources">Recursos (separados por coma)</label>
+                        <input type="text" id="roomResources" placeholder="Projector, Whiteboard, TV">
+                    </div>
+                    <div class="form-group">
+                        <label for="roomAvailable">
+                            <input type="checkbox" id="roomAvailable" checked>
+                            Disponible
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <div id="roomFormError" class="error-message"></div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Sistema de Reservas de Salas. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="/js/app.js?v=1.1"></script>
+</body>
